@@ -11,15 +11,15 @@ const WORLDS = [
 // Raccourcis de câblage
 const rails = [['w','5V','+b1'],['w','GND','-b1']];
 const gnd = [['w','GND','-b1']];
-const pot = (c, sig) => [['pot',c],['w','+b'+c,'A'+c],['w','-b'+(c+2),'A'+(c+2)],['w',sig,'A'+(c+1)]];
+const pot = (c, sig) => [['pot',c],['w','-b'+c,'A'+c],['w','+b'+(c+2),'A'+(c+2)],['w',sig,'A'+(c+1)]];
 const ledAt = (col, c, pin, v='220') => [['led',col,'D'+c,'D'+(c+1)],['r',v,'B'+(c+1),'-b'+(c+1)],['w',pin,'A'+c]];
 const lcd = [...rails,
-  ['on','Écran LCD1602',10,['VSS','VDD','V0','RS','RW','E','D0','D1','D2','D3','D4','D5','D6','D7','A','K']],
-  ['w','G10','-b10'],['w','G11','+b11'],
-  ['pot',4],['w','+b4','A4'],['w','-b6','A6'],['w','A5','G12'],
-  ['w','D12','G13'],['w','G14','-b14'],['w','D11','G15'],
-  ['w','D5','G20'],['w','D4','G21'],['w','D3','G22'],['w','D2','G23'],
-  ['r','220','F24','E24'],['w','A24','+b24'],['w','G25','-b25']];
+  ['on','Écran LCD1602',10,['K','A','D7','D6','D5','D4','D3','D2','D1','D0','E','RW','RS','V0','VDD','VSS'],'L’écran dépasse vers l’extérieur de la platine. Pour lire le texte, tu feras faire un demi-tour à l’ensemble.'],
+  ['w','G25','-b25'],['w','G24','+b24'],
+  ['pot',4],['w','+b4','A4'],['w','-b6','A6'],['w','A5','G23'],
+  ['w','D12','G22'],['w','G21','-b21'],['w','D11','G20'],
+  ['w','D5','G15'],['w','D4','G14'],['w','D3','G13'],['w','D2','G12'],
+  ['r','220','F11','E11'],['w','A11','+b11'],['w','G10','-b10']];
 
 const MISSIONS = [
 /* ---------- LUMIÈRES ---------- */
@@ -39,7 +39,7 @@ void loop() {               // recommence sans arrêt
   digitalWrite(led, ⟦LOW|HIGH|OUTPUT⟧);   // éteint
   delay(1000);
 }`,hint:'HIGH allume. Il faut le contraire pour éteindre.',
- ex:[['setup()','Les réglages du début. La carte les fait une seule fois.'],['loop()','La boucle. La carte la répète sans arrêt.'],['delay(1000)','Une pause de 1000 millièmes de seconde, donc 1 seconde.'],['int led = 13;','On donne un nom au nombre 13. Chaque ordre finit par un point-virgule.']],
+ ex:[['setup()','Les réglages du début. La carte les fait une seule fois.'],['loop()','La boucle. La carte la répète sans arrêt.'],['delay(1000)','Une pause de 1000 millièmes de seconde, donc 1 seconde.'],['int led = 13;','On donne un nom au nombre 13. Chaque ordre finit par un point-virgule.'],['// allume','Après //, c’est un commentaire : un petit mot pour toi. La carte ne le lit pas.']],
  see:'La LED s’allume 1 seconde, s’éteint 1 seconde, et recommence.',
  trouble:[['La LED reste éteinte','Retourne-la : la patte longue doit être du côté de D13. Vérifie aussi le câble USB.'],['Elle reste allumée','Il manque peut-être la ligne avec LOW. Téléverse à nouveau.'],['Elle est très faible','Ta résistance est sans doute trop grande : prends 220 Ω (rouge, rouge, marron).']],
  quiz:[['Quelle patte de la LED va vers le + ?',['La longue','La courte','N’importe laquelle'],'La longue patte, c’est l’anode : le côté +.'],['Que fait delay(500) ?',['Une pause d’une demi-seconde','500 clignotements','Une pause de 500 secondes'],'1000 = 1 seconde, donc 500 = une demi-seconde.']],
@@ -71,10 +71,10 @@ void loop() {
  see:'Les LED s’éteignent une par une, puis se rallument une par une.',
  trouble:[['La vague saute dans le désordre','Vérifie l’ordre des fils : D2, D3, D4, D5, D6, D7, de gauche à droite.'],['Une LED reste éteinte','Vérifie son sens et sa résistance.']],
  quiz:[['À quoi sert une boucle for ?',['À répéter des ordres','À faire un nœud','À éteindre la carte'],'Elle évite de recopier dix fois la même ligne.'],['Si i vaut 4, que donne i++ ?',['5','3','44'],'++ ajoute 1.']],
- defi:'Remplace 200 par 60 : la vague devient une fusée. Peux-tu la faire revenir en arrière avec i-- ?'},
+ defi:'Remplace 200 par 60 : la vague devient une fusée. Pour la faire revenir en arrière, écris la deuxième boucle ainsi : for (int i = 7; i >= 2; i--).'},
 {w:1,id:3,t:'Le feu tricolore',sim:'traffic',story:'Le quartier d’Ohm a besoin d’un feu de circulation. Te voilà chef du trafic !',
  learn:'enchaîner des actions au bon moment',
- know:'Un programme lit les ordres du haut vers le bas. L’ordre des lignes, c’est l’ordre des lumières.',
+ know:'La carte lit les ordres du haut vers le bas. L’ordre des lignes, c’est l’ordre des lumières.',
  b:[...gnd,...ledAt('red',5,'D3'),...ledAt('yellow',12,'D5'),...ledAt('green',19,'D7')],
  code:R`int rouge = 3;
 int jaune = 5;
@@ -102,7 +102,7 @@ void loop() {
   digitalWrite(rouge, HIGH);      // stop
   delay(5000);
   digitalWrite(rouge, LOW);
-}`,hint:'Lis le commentaire au bout de la ligne : combien de fois ?',
+}`,hint:'Lis le petit mot après // au bout de la ligne : combien de fois ?',
  ex:[['i < 3','La boucle continue tant que i est plus petit que 3 : 0, 1, 2. Cela fait trois tours.'],['delay(5000)','Le feu reste allumé 5 secondes.']],
  see:'Vert 5 secondes, jaune qui clignote 3 fois, rouge 5 secondes, puis ça recommence.',
  trouble:[['Une seule LED ne marche pas','Vérifie sa broche : rouge D3, jaune D5, vert D7. Vérifie aussi que sa patte courte rejoint le rail −.']],
@@ -110,7 +110,7 @@ void loop() {
  defi:'Ajoute un feu pour les piétons : il doit être vert quand le feu des voitures est rouge.'},
 {w:1,id:4,t:'Le bouton qui tourne',sim:'potblink',story:'Le cœur d’Ohm bat trop vite… ou trop lentement. Construis un bouton pour régler son rythme.',
  learn:'lire une mesure avec analogRead',
- know:'Un potentiomètre est une résistance que l’on règle en tournant. Sa patte du milieu envoie une tension entre 0 et 5 V. La carte la transforme en nombre, de 0 à 1023.',
+ know:'Un potentiomètre est une résistance que l’on règle en tournant. Sa patte du milieu envoie une tension entre 0 et 5 volts (V) : c’est la force qui pousse l’électricité. La carte la transforme en nombre, de 0 à 1023.',
  b:[...rails,...ledAt('red',10,'D13'),...pot(20,'A0')],
  code:R`int bouton = A0;
 int led = 13;
@@ -131,11 +131,11 @@ void loop() {
   delay(pause);
 }`,hint:'« read » veut dire « lire » en anglais.',
  ex:[['analogRead(A0)','Mesure la tension et donne un nombre entre 0 et 1023.'],['map(…)','Une règle de conversion : 0 à 1023 devient 50 à 500.'],['Serial.println(…)','Écrit un message dans le moniteur série.']],
- see:'Tourne le bouton : la LED clignote plus vite ou plus lentement. Dans le moniteur série (9600), les nombres changent.',
- trouble:[['La vitesse ne change pas','La patte du milieu doit aller sur A0, celles des côtés sur 5V et GND.'],['Les pattes ne tombent pas dans mes trous','Utilise trois colonnes différentes, et décale les fils avec elles.'],['Ça marche à l’envers','Ce n’est pas grave : échange les deux fils des côtés.']],
+ see:'Tourne le bouton : la LED clignote plus vite ou plus lentement. Dans le moniteur série, les nombres changent.',
+ trouble:[['La vitesse ne change pas','La patte du milieu doit aller sur A0, celles des côtés sur les rails − et +.'],['Les pattes ne tombent pas dans mes trous','Utilise trois colonnes différentes, et décale les fils avec elles.'],['Ça marche à l’envers','Ce n’est pas grave : échange les deux fils des côtés.']],
  quiz:[['Quel est le plus grand nombre donné par analogRead ?',['1023','255','100'],'La mesure va de 0 à 1023, donc 1024 valeurs possibles.'],['Où branche-t-on la patte du milieu ?',['Sur A0','Sur 5V','Sur GND'],'C’est elle qui envoie la mesure.']],
  defi:'Change 50 et 500 dans map(). Peux-tu créer un cœur tout calme ?'},
-{w:1,id:5,t:'Le bouton-poussoir',sim:'button',story:'Ohm veut un interrupteur : il appuie, ça s’allume. Il lâche, ça s’éteint.',
+{w:1,id:5,first:1,t:'Le bouton-poussoir',sim:'button',story:'Ohm veut un interrupteur : il appuie, ça s’allume. Il lâche, ça s’éteint.',
  learn:'prendre une décision avec if et else',
  know:'Quand personne n’appuie, la broche ne sait pas quoi lire : on dit qu’elle « flotte ». La résistance de 10 kΩ la ramène doucement à 0.',
  b:[...rails,['btn',18],['w','+b18','A18'],['w','D2','J20'],['r','10k','H20','-t20'],['w','-b28','-t28'],...ledAt('red',8,'D13')],
@@ -156,7 +156,7 @@ void loop() {
     digitalWrite(led, LOW);
   }
 }`,hint:'OUTPUT = sortie. Ici, la broche écoute : c’est une entrée.',
- ex:[['if … else','Si c’est vrai, fais ceci. Sinon, fais cela.'],['==','Deux signes égal pour comparer. Un seul signe = sert à ranger une valeur.'],['const','Une valeur qui ne changera jamais.']],
+ ex:[['digitalRead(bouton)','Lit la broche : HIGH si on appuie, LOW sinon.'],['if … else','Si c’est vrai, fais ceci. Sinon, fais cela.'],['==','Deux signes égal pour comparer. Un seul signe = sert à ranger une valeur.'],['const','Une valeur qui ne changera jamais.']],
  see:'La LED s’allume seulement pendant que tu appuies. La petite LED « L » de la carte fait pareil.',
  trouble:[['Rien ne se passe','Le bouton doit être à cheval sur la rainure. Les deux fils partent de pattes en diagonale.'],['La LED s’allume toute seule','La broche flotte : vérifie la résistance de 10 kΩ entre D2 et le rail −, et le fil qui relie les deux rails −.']],
  quiz:[['Que veut dire « else » ?',['Sinon','Encore','Stop'],'if = si, else = sinon.'],['À quoi sert la résistance de 10 kΩ ?',['À ramener la broche à 0 quand on n’appuie pas','À rendre la LED rouge','À alimenter la carte'],'Sans elle, la broche lirait n’importe quoi.']],
@@ -186,7 +186,7 @@ void loop() {
  trouble:[['Elle clignote sans douceur','Utilise bien une broche ~ comme D5.'],['Elle reste éteinte','Vérifie le sens de la LED et la résistance.']],
  quiz:[['Quel signe montre une broche PWM ?',['~','#','@'],'Le petit tilde ~ est imprimé à côté du numéro.'],['analogWrite(led, 0) fait quoi ?',['Éteint la LED','Allume à fond','Allume à moitié'],'0 = éteint, 255 = à fond.']],
  defi:'Remplace delay(30) par delay(8) : Ohm vient de courir un sprint !'},
-{w:1,id:7,t:'Le duel des buzzers',sim:'duel',story:'C’est l’heure du quiz en famille ! Trois joueurs, trois boutons : le premier qui appuie allume sa couleur.',
+{w:1,id:7,first:1,t:'La course aux boutons',sim:'duel',story:'C’est l’heure du quiz en famille ! Trois joueurs, trois boutons : le premier qui appuie allume sa couleur.',
  learn:'écrire ta propre fonction',
  know:'Une fonction est un petit programme à qui tu donnes un nom. Tu peux l’appeler autant de fois que tu veux.',
  long:'C’est un grand montage. Fais une pause entre chaque bouton !',
@@ -227,7 +227,7 @@ void loop() {
  defi:'Organise un vrai quiz avec ta famille ou tes amis. Qui a les doigts les plus rapides ?'},
 
 /* ---------- SONS ET CAPTEURS ---------- */
-{w:2,id:8,t:'Le bip du réveil',sim:'buzz',story:'Ohm retrouve sa voix ! Pour l’instant, il ne sait dire qu’une chose : « BIIIP ».',
+{w:2,id:8,buz:1,t:'Le bip du réveil',sim:'buzz',story:'Ohm retrouve sa voix ! Pour l’instant, il ne sait dire qu’une chose : « BIIIP ».',
  learn:'faire sonner un buzzer actif',
  know:'Le buzzer actif contient déjà un petit circuit qui fabrique le son. On lui donne du courant, il sonne. Il a un sens : patte longue vers la broche.',
  b:[...gnd,['buz','Buzzer actif','D10','D13'],['w','D5','A10'],['w','A13','-b13']],
@@ -245,7 +245,7 @@ void loop() {
  trouble:[['Aucun son','Retourne le buzzer : patte longue (+) du côté de D5.'],['Le son est très faible','Tu as peut-être pris le buzzer passif. L’actif est souvent fermé dessous, le passif montre son petit circuit vert.']],
  quiz:[['Le buzzer actif fabrique-t-il le son tout seul ?',['Oui, dès qu’il a du courant','Non, il lui faut de la musique','Seulement la nuit'],'Son circuit interne s’occupe de tout.'],['Comment arrêter le bip dans le programme ?',['digitalWrite(buzzer, LOW)','delay(0)','pinMode(5)'],'LOW coupe le courant, donc le son.']],
  defi:'Ajoute des delay et des LOW pour faire « bip bip bip » comme un vrai réveil.'},
-{w:2,id:9,t:'La première note',sim:'tone',story:'Un bip, c’est bien. Une vraie note, c’est mieux ! Ohm prend sa première leçon de musique.',
+{w:2,id:9,buz:1,t:'La première note',sim:'tone',story:'Un bip, c’est bien. Une vraie note, c’est mieux ! Ohm prend sa première leçon de musique.',
  learn:'choisir la hauteur d’un son',
  know:'Le buzzer passif est comme un mini haut-parleur. C’est toi qui choisis la note, avec une fréquence en hertz (Hz) : plus le nombre est grand, plus le son est aigu.',
  b:[...gnd,['buz','Buzzer passif','D10','D13'],['r','220','B6','B10'],['w','D5','A6'],['w','A13','-b13']],
@@ -291,12 +291,12 @@ void loop() {
 }`,hint:'Avec de la lumière, rouge + vert = jaune. Le bleu doit donc rester éteint.',
  ex:[['couleur(r, v, b)','Notre fonction règle les trois LED d’un coup.'],['255, 255, 0','Rouge à fond, vert à fond, pas de bleu : jaune !']],
  see:'Une nouvelle couleur chaque seconde : rouge, vert, bleu, jaune, violet, turquoise.',
- trouble:[['Rien ne s’allume','La patte la plus longue doit aller au rail −.'],['Les couleurs sont fausses','Côté plat face à toi, les pattes sont : rouge, commune (la longue), verte, bleue.']],
+ trouble:[['Rien ne s’allume','La patte la plus longue doit aller au rail −.'],['Les couleurs sont fausses','Mets la patte la plus longue en deuxième. De gauche à droite : rouge, commune (la longue), verte, bleue.']],
  quiz:[['Avec de la lumière, rouge + vert donnent…',['Jaune','Marron','Violet'],'La lumière ne se mélange pas comme la peinture !'],['Que donne couleur(255, 255, 255) ?',['Du blanc','Du noir','Du rouge'],'Les trois lumières ensemble donnent du blanc.']],
  defi:'Invente la couleur de l’humeur d’Ohm aujourd’hui, avec tes propres nombres.'},
-{w:2,id:11,t:'L’instrument de lumière',sim:'ldr',story:'Ohm invente un instrument qu’on joue sans le toucher : il suffit de bouger la main au-dessus !',
+{w:2,id:11,buz:1,t:'L’instrument de lumière',sim:'ldr',story:'Ohm invente un instrument qu’on joue sans le toucher : il suffit de bouger la main au-dessus !',
  learn:'transformer une mesure en son',
- know:'Une photorésistance réagit à la lumière : plus il y a de lumière, plus elle laisse passer le courant. Elle n’a pas de sens.',
+ know:'Une photorésistance réagit à la lumière : plus il y a de lumière, plus elle laisse passer le courant. Tu peux la mettre dans les deux sens.',
  b:[...rails,['two','Photorésistance','D20','D22'],['w','+b20','A20'],['w','A0','A22'],['r','10k','B22','-b22'],['buz','Buzzer passif','D10','D13'],['r','220','B6','B10'],['w','D11','A6'],['w','A13','-b13']],
  code:R`int hautParleur = 11;
 int capteur = ⟦A0|D11|5V⟧;
@@ -316,34 +316,37 @@ void loop() {
  defi:'Joue la musique d’un film d’extraterrestres avec tes deux mains.'},
 {w:2,id:12,t:'Le détecteur d’équilibre',sim:'tilt',story:'Oups, Ohm tombe tout le temps ! Donne-lui le sens de l’équilibre.',
  learn:'détecter un mouvement',
- know:'Dans le capteur d’inclinaison, une bille de métal roule. Quand on le penche, elle touche deux contacts et laisse passer le courant.',
+ know:'Dans le capteur d’inclinaison, une bille de métal roule. Quand elle touche les deux contacts, le courant passe. Quand elle s’en éloigne, il est coupé. Selon le modèle, elle les touche debout ou penchée : ton programme va s’adapter !',
  b:[...rails,['two','Capteur d’inclinaison','D20','D21'],['w','+b20','A20'],['w','A0','A21'],['r','10k','B21','-b21'],...ledAt('red',10,'D11')],
  code:R`int led = 11;
+int depart;                  // la mesure quand tout est droit
 
 void setup() {
   pinMode(led, OUTPUT);
+  delay(500);                // la bille se pose
+  depart = analogRead(A0);   // on retient la position droite
 }
 
 void loop() {
   int mesure = analogRead(A0);
 
-  if (mesure ⟦<|>⟧ 512) {        // capteur debout
-    digitalWrite(led, HIGH);
-  } else {                     // capteur penché
-    digitalWrite(led, LOW);
+  if (abs(mesure - depart) ⟦<|>⟧ 512) {   // presque comme au départ ?
+    digitalWrite(led, HIGH);   // capteur droit
+  } else {
+    digitalWrite(led, LOW);    // capteur penché
   }
-}`,hint:'Debout, la bille ne touche rien : la mesure est proche de 0.',
- ex:[['512','La moitié de 1023 : une bonne frontière entre « rien » et « courant ».'],['<','Plus petit que.']],
- see:'Capteur debout : la LED est allumée. Capteur penché : elle s’éteint. Secoue-le doucement : elle clignote !',
- trouble:[['La LED ne s’allume jamais','Vérifie la résistance de 10 kΩ entre A0 et le rail −.'],['Elle reste toujours allumée','Tapote le capteur : la bille est peut-être coincée. Vérifie aussi le fil A0.']],
- quiz:[['Qu’y a-t-il dans le capteur ?',['Une bille de métal','De l’eau','Un aimant'],'En roulant, elle ferme le circuit.'],['Pourquoi comparer à 512 ?',['C’est la moitié du maximum','C’est le numéro du capteur','C’est la température'],'Au-dessus : du courant passe. Au-dessous : presque rien.']],
- defi:'Fabrique une alarme : remplace la LED par le buzzer actif et cache-la dans une boîte à secrets.'},
+}`,hint:'Quand le capteur est droit, la mesure ressemble à celle du départ : la différence est petite.',
+ ex:[['mesure - depart','La différence entre maintenant et le départ.'],['abs(…)','Enlève le signe moins : seule la taille de la différence compte.'],['512','La moitié de 1023 : une bonne frontière entre « rien n’a bougé » et « ça a penché ».'],['<','Plus petit que.']],
+ see:'Tiens la platine à plat, avec le capteur bien droit, puis appuie sur le bouton RESET de la carte. La LED est allumée. Penche doucement la platine : elle s’éteint !',
+ trouble:[['Ça marche à l’envers','Le capteur n’était pas droit au départ. Redresse-le, puis appuie sur RESET.'],['La LED ne s’allume jamais','Vérifie son sens et sa résistance, puis le fil D11.'],['Elle reste toujours allumée','Tapote le capteur : la bille est peut-être coincée. Vérifie aussi le fil A0 et la résistance de 10 kΩ.']],
+ quiz:[['Qu’y a-t-il dans le capteur ?',['Une bille de métal','De l’eau','Un aimant'],'En roulant, elle ferme ou ouvre le circuit.'],['Pourquoi comparer à 512 ?',['C’est la moitié du maximum','C’est le numéro du capteur','C’est la température'],'Petite différence : rien n’a bougé. Grande différence : le capteur a penché.']],
+ defi:'Fabrique une alarme pour ta boîte à secrets : mets le buzzer actif à la place de la LED, puis échange HIGH et LOW. Il sonnera quand on penche la boîte !'},
 
 /* ---------- CHIFFRES ---------- */
 {w:3,id:13,t:'La puce aux huit lumières',sim:'shift',story:'Ohm n’a presque plus de broches libres… Une puce magique va commander huit LED avec seulement trois fils !',
  learn:'utiliser un registre à décalage',
  know:'La puce 74HC595 reçoit huit ordres à la queue leu leu, comme des wagons. Quand le train est complet, elle montre les huit wagons d’un coup.',
- long:'C’est le montage le plus long du jeu. Prends ton temps et fais-toi aider si tu veux.',
+ long:'C’est le montage le plus long du jeu. Prends ton temps et fais-toi aider si tu veux. Prends bien des résistances de 330 Ω. Tu n’as que des 220 Ω ? Alors écris 5 à la place de 8 dans le programme terminé : cinq LED allumées au maximum, pour ne pas fatiguer la puce.',
  N:46,
  b:[...rails,['w','-b20','-t20'],['w','+b19','+t19'],['chip',10],
   ['w','H10','+t10'],['w','H13','-t13'],['w','H16','+t16'],['w','A17','-b17'],
@@ -379,8 +382,8 @@ void loop() {
 }`,hint:'Combien de LED y a-t-il ?',
  ex:[['byte','Un nombre fait de huit cases qui valent 0 ou 1. Une case par LED !'],['bitSet(leds, i)','Met un 1 dans la case numéro i.'],['shiftOut(…)','Envoie les huit cases, une par une.']],
  see:'Les LED s’allument une par une de gauche à droite et restent allumées. Puis tout s’éteint et ça recommence.',
- trouble:[['Aucune LED ne s’allume','Vérifie le sens de la puce : l’encoche est à gauche. Puis l’alimentation : broches 16 et 10 au +, broches 8 et 13 au −.'],['L’ordre est mélangé','Compare les fils entre la puce et les LED avec le schéma.'],['La puce est chaude','Débranche tout de suite : elle est sans doute à l’envers.']],
- quiz:[['Combien de broches de la carte faut-il ?',['3','8','16'],'Trois fils pour huit LED : voilà la magie.'],['Combien de cases dans un byte ?',['8','2','10'],'Un octet = huit bits.']],
+ trouble:[['Aucune LED ne s’allume','Vérifie le sens de la puce : l’encoche est à gauche. Ses pattes se comptent à partir de l’encoche : 1 à 8 en bas, de gauche à droite, puis 9 à 16 en haut, de droite à gauche. Les pattes 16 et 10 vont au +, les pattes 8 et 13 au −.'],['Les LED de droite restent éteintes','Sur certaines platines, les longs rails sont coupés au milieu. Relie les deux moitiés du rail − avec un fil.'],['L’ordre est mélangé','Compare les fils entre la puce et les LED avec le schéma.'],['La puce est chaude','Débranche tout de suite : elle est sans doute à l’envers.']],
+ quiz:[['Combien de broches de la carte faut-il ?',['3','8','16'],'Trois fils pour huit LED : voilà la magie.'],['Combien de cases dans un byte ?',['8','2','10'],'Huit cases, comme les huit wagons. Ces cases s’appellent des bits.']],
  defi:'Peux-tu faire courir une seule lumière ? Indice : remets leds = 0 dans la boucle, avant bitSet.'},
 {w:3,id:14,t:'Le compteur de 0 à 9',sim:'seg1',story:'Ohm apprend à compter ! Son ventre affiche son premier chiffre.',
  learn:'dessiner des chiffres avec 7 segments',
@@ -425,7 +428,7 @@ void loop() {
  defi:'Fais un compte à rebours de 9 à 0. Décollage !'},
 {w:3,id:15,t:'Le chronomètre géant',sim:'seg4',story:'Ohm se prépare pour les Jeux robotiques. Il lui faut un vrai chronomètre à quatre chiffres.',
  learn:'tromper l’œil avec la vitesse',
- know:'Les quatre chiffres partagent les mêmes fils. La carte les allume un par un, si vite que ton œil les voit tous ensemble. Ici, c’est le monde à l’envers : LOW allume un bâtonnet.',
+ know:'Les quatre chiffres partagent les mêmes fils. La carte allume les bâtonnets un par un, si vite que ton œil les voit tous ensemble. Ici, c’est le monde à l’envers : LOW allume un bâtonnet.',
  long:'Beaucoup de fils ! Coche chaque étape, tu ne te perdras pas.',
  b:[['seg4',14],
   ['r','330','D14','D8'],['w','D7','A8'],['r','330','C15','C10'],['w','D6','A10'],['r','330','C17','C22'],['w','D4','A22'],['r','330','D18','D24'],['w','D3','A24'],['w','D2','A19'],
@@ -448,11 +451,14 @@ void setup() {
 }
 
 void montrer(int place, int chiffre) {
+  digitalWrite(positions[place], HIGH);      // choisit cette place
   for (int s = 0; s < 7; s++) {
-    digitalWrite(segments[s], dessin[chiffre][s] ? ⟦LOW|HIGH⟧ : HIGH);
+    if (dessin[chiffre][s] == 1) {
+      digitalWrite(segments[s], ⟦LOW|HIGH⟧);      // allume un seul bâtonnet
+      delayMicroseconds(500);
+      digitalWrite(segments[s], HIGH);     // et l'éteint
+    }
   }
-  digitalWrite(positions[place], HIGH);      // allume cette place
-  delay(3);
   digitalWrite(positions[place], LOW);
 }
 
@@ -463,9 +469,9 @@ void loop() {
   montrer(2, n / 10 % 10);
   montrer(3, n % 10);
 }`,hint:'Relis « À savoir » : sur cet afficheur, c’est le monde à l’envers.',
- ex:[['millis()','Le temps écoulé depuis le démarrage, en millièmes de seconde.'],['n % 10','Le reste de la division par 10 : c’est le dernier chiffre du nombre.'],['delay(3)','Chaque chiffre ne brille que 3 millièmes de seconde, à tour de rôle.']],
- see:'Le nombre augmente dix fois par seconde. Les quatre chiffres semblent allumés en même temps.',
- trouble:[['Des bâtonnets manquent','Vérifie la résistance et la broche de chaque segment.'],['Tout est mélangé','L’afficheur est peut-être à l’envers : les points sont en bas.'],['Ça scintille','Remplace delay(3) par delay(2).']],
+ ex:[['millis()','Le temps écoulé depuis le démarrage, en millièmes de seconde.'],['n % 10','Le reste de la division par 10 : c’est le dernier chiffre du nombre.'],['delayMicroseconds(500)','Une pause minuscule : une demi-milliseconde. Un seul bâtonnet brille à la fois, et la carte ne se fatigue pas.']],
+ see:'Le nombre augmente dix fois par seconde : 0123 veut dire 12,3 secondes. Les quatre chiffres semblent allumés en même temps.',
+ trouble:[['Des bâtonnets manquent','Vérifie la résistance et la broche de chaque segment.'],['Tout est mélangé','L’afficheur est peut-être à l’envers : les points sont en bas.'],['C’est un peu pâle','C’est normal : chaque bâtonnet brille un tout petit instant. Mets-toi à l’ombre pour mieux voir.'],['Ça scintille','Remplace 500 par 300.']],
  quiz:[['Pourquoi voit-on les 4 chiffres ensemble ?',['Ils s’allument très vite à tour de rôle','Il y a 4 cartes','C’est un miroir'],'C’est la persistance de ta vision, comme au cinéma.'],['27 % 10, ça donne ?',['7','2','2,7'],'Le reste de 27 divisé par 10, c’est 7.']],
  defi:'Remplace 100 par 1000 dans millis() / 100 : ton chronomètre compte maintenant les secondes.'},
 
@@ -544,8 +550,8 @@ void loop() {
   delay(500);
 }`,hint:'Le commentaire te dit combien de petits pas on veut.',
  ex:[['moteur.step(64)','Avance de 64 petits pas. 64 × 32 = 2048 : un tour complet en 32 avances.'],['compteur++','Compte une avance de plus.']],
- see:'Le moteur avance d’un petit cran, attend une demi-seconde, et recommence. Les avances sont comptées dans le moniteur série.',
- trouble:[['Il vibre sans tourner','Deux fils sont croisés : IN1→D5, IN2→D4, IN3→D3, IN4→D2. Si ça continue, essaie l’ordre 2, 3, 4, 5 dans la ligne Stepper.'],['Rien ne bouge','Vérifie la fiche blanche, le + et le −.'],['La carte redémarre','Laisse reposer le moteur un moment et vérifie que rien ne le bloque.']],
+ see:'Le moteur avance d’un petit cran, attend une demi-seconde, et recommence. Les avances sont comptées dans le moniteur série. Même entre deux pas, le moteur chauffe un peu : débranche l’USB quand tu as fini.',
+ trouble:[['Il vibre sans tourner','Deux fils sont croisés : IN1→D5, IN2→D4, IN3→D3, IN4→D2. Dans le programme, garde bien l’ordre 5, 3, 4, 2.'],['Il tourne dans l’autre sens','Ce n’est pas grave ! Pour le changer, écris 2, 4, 3, 5 dans la ligne Stepper.'],['Rien ne bouge','Vérifie la fiche blanche, le + et le −.'],['La carte redémarre','Laisse reposer le moteur un moment et vérifie que rien ne le bloque.']],
  quiz:[['À quoi sert la carte verte ?',['Donner assez de force au moteur','Faire joli','Mesurer la température'],'Les broches de la carte Uno sont trop faibles pour un moteur.'],['64 pas à chaque fois : combien d’avances pour 2048 pas ?',['32','64','10'],'2048 ÷ 64 = 32.']],
  defi:'Colle un repère en papier sur l’axe et vérifie : fait-il un tour en 32 avances ?'},
 {w:4,id:19,t:'L’accélérateur',sim:'speed',story:'Ohm sait marcher. Maintenant, il veut courir ! Fabrique son accélérateur.',
@@ -568,19 +574,21 @@ void loop() {
   if (vitesse ⟦>|<⟧ 0) {
     moteur.setSpeed(vitesse);
     moteur.step(20);
+  } else {
+    for (int i = 2; i <= 5; i++) digitalWrite(i, LOW);   // le moteur se repose
   }
 }`,hint:'On tourne seulement si la vitesse est plus grande que zéro.',
- ex:[['setSpeed(vitesse)','Règle la vitesse, en tours par minute.'],['if (vitesse > 0)','Si la vitesse est 0, on ne fait rien : le moteur s’arrête.']],
+ ex:[['setSpeed(vitesse)','Règle la vitesse, en tours par minute.'],['if (vitesse > 0)','Si la vitesse est 0, on saute au « else » : on coupe le courant, et le moteur se repose sans chauffer.']],
  see:'Tourne le bouton : le moteur va plus vite, plus lentement, ou s’arrête. À petite vitesse, il réagit avec un peu de retard.',
  trouble:[['Le bouton ne change rien','Vérifie la patte du milieu sur A0.'],['Le moteur bloque à grande vitesse','Remplace 10 par 8 dans map(), et laisse-le reposer s’il chauffe.']],
  quiz:[['Que se passe-t-il si la vitesse vaut 0 ?',['Le moteur ne bouge pas','Il recule','Il explose'],'Le « if » saute les ordres du moteur.'],['Dans quelle unité est setSpeed ?',['Tours par minute','Kilomètres par heure','Secondes'],'C’est le nombre de tours en une minute.']],
- defi:'Pose un petit disque de papier colorié sur l’axe. Que deviennent les couleurs quand il tourne ?'},
+ defi:'Colle un repère en papier sur l’axe et chronomètre un tour à fond. Trouves-tu environ 6 secondes ?'},
 
 /* ---------- EXPLORATION ---------- */
-{w:5,id:20,t:'Les oreilles de chauve-souris',sim:'sonar',story:'Dans le noir, Ohm se cogne partout. Donne-lui le super-pouvoir des chauves-souris !',
+{w:5,id:20,first:1,t:'Les oreilles de chauve-souris',sim:'sonar',story:'Dans le noir, Ohm se cogne partout. Donne-lui le super-pouvoir des chauves-souris !',
  learn:'mesurer une distance avec le son',
  know:'Le capteur envoie un cri trop aigu pour tes oreilles, puis il attend l’écho. Plus l’écho met de temps à revenir, plus l’objet est loin. Il mesure de 2 cm à 4 m.',
- b:[['on','Capteur HC-SR04',10,['Vcc','Trig','Echo','Gnd']],['w','5V','G10'],['w','D2','G11'],['w','D3','G12'],['w','GND','G13']],
+ b:[['on','Capteur HC-SR04',10,['Gnd','Echo','Trig','Vcc'],'Les deux yeux ronds regardent vers l’extérieur de la platine, dos à toi. Lis les noms imprimés : Gnd doit être à gauche et Vcc à droite.'],['w','GND','G10'],['w','D3','G11'],['w','D2','G12'],['w','5V','G13']],
  code:R`const int cri = 2;       // Trig
 const int echo = 3;      // Echo
 
@@ -598,21 +606,25 @@ void loop() {
   digitalWrite(cri, LOW);
 
   float cm = pulseIn(⟦echo|cri⟧, HIGH) / 58.0;
-  Serial.print("Distance : ");
-  Serial.print(cm);
-  Serial.println(" cm");
+  if (cm == 0) {
+    Serial.println("Pas d'echo");
+  } else {
+    Serial.print("Distance : ");
+    Serial.print(cm);
+    Serial.println(" cm");
+  }
   delay(1000);
 }`,hint:'On mesure le temps que met… le son qui revient.',
  ex:[['pulseIn(echo, HIGH)','Chronomètre le retour de l’écho, en millionièmes de seconde.'],['/ 58.0','Le son fait 1 cm aller-retour en 58 millionièmes de seconde environ.'],['float','Un nombre à virgule.']],
  see:'Une distance s’affiche chaque seconde. Approche ta main : le nombre diminue.',
- trouble:[['Le nombre ne change pas','Trig sur D2, Echo sur D3, et moniteur série à 9600.'],['Les mesures sautent','Pose le capteur bien droit et vise un objet plat. Les choses molles, comme un pull, avalent l’écho.']],
+ trouble:[['Je lis « Pas d’echo »','Aucun son n’est revenu. L’objet est trop loin ou trop mou, ou un fil est mal placé : Trig sur D2, Echo sur D3.'],['Le capteur chauffe','Débranche tout de suite : le + et le − sont inversés.'],['Le nombre ne change pas','Trig sur D2, Echo sur D3, et moniteur série à 9600.'],['Les mesures sautent','Pose le capteur bien droit et vise un objet plat. Les choses molles, comme un pull, avalent l’écho.']],
  quiz:[['Quel animal utilise ce super-pouvoir ?',['La chauve-souris','Le chat','La tortue'],'On appelle cela l’écholocation.'],['L’écho revient très vite : l’objet est…',['Tout près','Très loin','Invisible'],'Peu de temps = petite distance.']],
  defi:'Mesure ton bureau avec Ohm, puis avec une règle. Qui est le plus précis ?'},
-{w:5,id:21,t:'La lumière invisible',sim:'ir',story:'Des messages secrets traversent ta chambre : ceux des télécommandes. Ohm va les attraper !',
+{w:5,id:21,first:1,t:'La lumière invisible',sim:'ir',story:'Des messages secrets traversent ta chambre : ceux des télécommandes. Ohm va les attraper !',
  learn:'recevoir les ordres d’une télécommande',
  know:'Une télécommande envoie de la lumière infrarouge, invisible pour nos yeux. Chaque touche a son propre code.',
- b:[['on','Récepteur infrarouge',10,['OUT','GND','VCC']],['w','D2','G10'],['w','GND','G11'],['w','5V','G12']],
- extra:'La petite bosse du récepteur doit être face à toi. Si une languette en plastique dépasse de la télécommande, demande à l’adulte de la retirer.',
+ b:[['on','Récepteur infrarouge',10,['OUT','GND','VCC'],'La petite bosse est face à toi. Si ta pièce porte des lettres, ce sont elles qui ont raison.'],['w','D2','G10'],['w','GND','G11'],['w','5V','G12']],
+ extra:'Si une languette en plastique dépasse de la télécommande, demande à l’adulte de la retirer.',
  lib:'Installe la bibliothèque « IRremote » en version 2.8. Une version plus récente ne comprend pas ce programme.',
  code:R`#include <IRremote.h>
 
@@ -631,13 +643,13 @@ void loop() {
     recepteur.resume();                    // prêt pour le suivant
   }
   delay(600);
-}`,hint:'Regarde la broche choisie dans ton montage.',
+}`,hint:'Lis le petit mot après // : il donne la broche.',
  ex:[['HEX','Écrit le nombre en hexadécimal : on compte avec 0 à 9, puis A à F.'],['resume()','Dit au récepteur : « Message lu, au suivant ! »']],
- see:'Chaque touche affiche un code. Si tu restes appuyé, tu verras souvent FFFFFFFF : cela veut dire « encore la même touche ».',
+ see:'Chaque touche affiche un code. Si tu gardes le doigt sur la touche, tu verras souvent FFFFFFFF : cela veut dire « encore la même touche ».',
  trouble:[['Rien ne s’affiche','OUT va sur D2. Vise le récepteur à moins d’un mètre, loin du soleil. Demande à l’adulte de vérifier la pile.'],['Le programme est refusé','Tu as sûrement une version trop récente d’IRremote. Choisis 2.8 dans le gestionnaire de bibliothèques.'],['Mes codes sont différents de ceux d’un ami','Normal : chaque télécommande a ses propres codes.']],
  quiz:[['La lumière infrarouge est…',['Invisible pour nous','Verte','Un son'],'Astuce : la caméra de certains téléphones arrive à la voir !'],['Après 9, que vient-il en hexadécimal ?',['A','10','Z'],'…8, 9, A, B, C, D, E, F.']],
  defi:'Dresse la carte secrète de ta télécommande : note le code de cinq touches.'},
-{w:5,id:22,t:'La station météo',sim:'dht',story:'Fait-il assez chaud pour sortir ? Ohm devient présentateur météo.',
+{w:5,id:22,first:1,t:'La station météo',sim:'dht',story:'Fait-il assez chaud pour sortir ? Ohm devient présentateur météo.',
  learn:'mesurer la température et l’humidité',
  know:'Le capteur DHT11 mesure la chaleur et la quantité d’eau cachée dans l’air. Il est précis à 2 °C près et a besoin de 2 secondes entre deux mesures.',
  b:[['on','Capteur DHT11',10,['S','+','−']],['w','D8','G10'],['w','5V','G11'],['w','GND','G12']],
@@ -662,12 +674,12 @@ void loop() {
   Serial.print(humidite);
   Serial.println(" %");
   delay(2000);               // le capteur a besoin de 2 secondes
-}`,hint:'« Temperature » se ressemble dans les deux langues.',
+}`,hint:'Le mot anglais ressemble beaucoup au mot français.',
  ex:[['capteur.begin()','Réveille le capteur.'],['humidite','100 % : l’air ne peut plus contenir d’eau. Dans une maison, c’est souvent entre 40 et 60 %.']],
  see:'La température et l’humidité s’affichent toutes les 2 secondes. Souffle doucement : elles montent !',
  trouble:[['Le capteur est chaud','Débranche tout de suite, puis vérifie + et −.'],['Je vois « nan »','Le capteur ne répond pas : le fil S doit aller sur D8.'],['« DHT.h: No such file »','La bibliothèque n’est pas installée.']],
  quiz:[['Que se passe-t-il si tu souffles dessus ?',['L’humidité monte','Il s’éteint','L’humidité tombe à 0'],'Ton souffle est chaud et plein d’eau.'],['Pourquoi attendre 2 secondes ?',['Le capteur est lent','Pour économiser l’écran','Parce que c’est joli'],'Il lui faut ce temps pour une nouvelle mesure.']],
- defi:'Compare la salle de bains, le frigo fermé et ta chambre. Fais un tableau !'},
+ defi:'Compare trois endroits secs : près de la fenêtre, au milieu de la pièce et près de la porte. Fais un tableau !'},
 {w:5,id:23,t:'L’écran qui parle',sim:'lcd',story:'Fini les messages cachés dans l’ordinateur : Ohm va écrire sur son propre écran !',
  learn:'afficher du texte',
  know:'L’écran LCD1602 a 2 lignes de 16 lettres. Le potentiomètre règle le contraste, c’est-à-dire si les lettres sont bien noires.',
@@ -691,7 +703,7 @@ void loop() {
   delay(500);
 }`,hint:'La carte compte à partir de 0 : la première ligne est la ligne 0.',
  ex:[['setCursor(colonne, ligne)','Place le curseur. On compte à partir de 0 !'],['print("…")','Écrit le texte entre guillemets. Évite les accents : l’écran ne les connaît pas.']],
- see:'Le texte clignote toutes les demi-secondes. La lumière du fond reste allumée, c’est normal.',
+ see:'Tourne la platine d’un demi-tour pour lire. Le texte clignote toutes les demi-secondes. La lumière du fond reste allumée, c’est normal.',
  trouble:[['Le fond est allumé, mais sans texte','Tourne le potentiomètre tout doucement jusqu’à voir les lettres.'],['Je vois des carrés noirs','Vérifie RS→D12, E→D11, D4→D5, D5→D4, D6→D3, D7→D2 et RW→−.']],
  quiz:[['Combien de lettres sur une ligne ?',['16','2','32'],'16 lettres sur 2 lignes : LCD « 1602 ».'],['La première ligne porte le numéro…',['0','1','16'],'En informatique, on commence souvent à 0.']],
  defi:'Écris ton prénom et ton emoji texte préféré, par exemple :-)'},
@@ -727,7 +739,7 @@ void loop() {
  trouble:[['Toujours 0','Vérifie S→A0, + et −. Mouille un peu plus le capteur.'],['Les mesures deviennent bizarres','Sèche bien le capteur : l’eau finit par l’abîmer.'],['L’écran est vide','Règle le contraste avec le potentiomètre.']],
  quiz:[['Quelle partie peut toucher l’eau ?',['Les lignes brillantes seulement','Tout le capteur','La carte Uno'],'L’électronique du haut doit rester sèche.'],['print("mesure") affiche…',['Le mot mesure','Le nombre mesuré','Rien'],'Entre guillemets, c’est du texte.']],
  defi:'Change 220 pour que l’alerte arrive exactement quand le verre est à moitié plein.'},
-{w:5,id:25,t:'La manette de jeu',sim:'joy',story:'Ohm adore les jeux vidéo. Branche-lui un joystick, comme sur une vraie manette !',
+{w:5,id:25,first:1,retire:'le capteur d’eau et ses 3 fils',t:'La manette de jeu',sim:'joy',story:'Ohm adore les jeux vidéo. Branche-lui un joystick, comme sur une vraie manette !',
  learn:'lire deux axes et un bouton',
  know:'Un joystick, c’est deux potentiomètres : un pour gauche-droite (X), un pour haut-bas (Y). Au repos, chacun donne environ 512. Et en appuyant dessus, on déclenche un bouton.',
  N:32,b:[...lcd,['off','Joystick',['GND','+5V','VRX','VRY','SW']],['w','-b28','M:GND'],['w','+b28','M:+5V'],['w','A0','M:VRX'],['w','A1','M:VRY'],['w','D6','M:SW']],keep:19,
@@ -765,7 +777,7 @@ void loop() {
  defi:'Affiche « GAUCHE » ou « DROITE » selon la valeur de X.'},
 {w:5,id:26,t:'La main chaude',sim:'therm',story:'Ohm voudrait savoir si ta main est chaude. Un minuscule capteur va l’aider.',
  learn:'observer une mesure qui change',
- know:'La thermistance est une petite perle noire. Plus elle est chaude, plus elle laisse passer le courant. Elle n’a pas de sens.',
+ know:'La thermistance est une petite perle noire. Plus elle est chaude, plus elle laisse passer le courant. Tu peux la mettre dans les deux sens.',
  b:[...rails,['two','Thermistance','D20','D22'],['w','+b20','A20'],['w','A0','A22'],['r','10k','B22','-b22']],
  code:R`void setup() {
   Serial.begin(⟦9600|5|1023⟧);          // vitesse de la messagerie
@@ -776,7 +788,7 @@ void loop() {
   Serial.print("Mesure : ");
   Serial.println(mesure);
   delay(200);
-}`,hint:'C’est la vitesse que tu règles aussi dans le moniteur série.',
+}`,hint:'C’est le nombre que tu choisis aussi en bas du moniteur série.',
  ex:[['Serial.begin(9600)','Les deux côtés doivent parler à la même vitesse.'],['print et println','println va à la ligne après avoir écrit.']],
  see:'Autour de 400 à 550 à température ambiante. Pince la perle entre tes doigts : le nombre monte. Lâche : il redescend. Ce ne sont pas des degrés !',
  trouble:[['Le nombre ne change pas','Vérifie la résistance de 10 kΩ entre A0 et le rail −.'],['Toujours 0 ou 1023','A0 doit être dans la même colonne que la thermistance ET la résistance.']],
@@ -788,13 +800,13 @@ void loop() {
  learn:'faire tourner un moteur sans danger pour la carte',
  know:'Ce petit moteur tourne dès qu’il a du courant. Si on échange ses deux fils, il tourne dans l’autre sens. Il accepte 6 V au maximum.',
  safe:'Garde les doigts, les cheveux et les fils loin de l’hélice. On utilise le module d’alimentation, car ce moteur est trop gourmand pour la carte Uno. Demande à un adulte de vérifier avant d’allumer.',
- b:[['psu'],['off','Moteur + hélice',['1','2']],['w','+b20','M:1'],['w','-b20','M:2']],
- extra:'Enfonce l’hélice sur l’axe du moteur. Mets le cavalier du module sur 3,3 V, puis branche son adaptateur et appuie sur l’interrupteur. La carte Uno reste rangée.',
+ b:[['psu'],['off','Moteur + hélice',['rouge','noir']],['w','+b20','M:rouge'],['w','-b20','M:noir']],
+ extra:'Vérifie avec ton adulte que le cavalier du bas est sur 3,3 V. Branche ensuite l’adaptateur du module, éloigne les doigts, puis appuie sur l’interrupteur. La carte Uno reste rangée.',
  see:'L’hélice tourne. Éteins le module : elle s’arrête.',
  trouble:[['Il ne tourne pas','Lance l’hélice d’une pichenette, moteur éteint, pour voir si elle est libre. Vérifie le voyant du module.'],['Il souffle du mauvais côté','Échange les deux fils du moteur.'],['Il chauffe','Éteins et laisse-le refroidir. Ne dépasse jamais 6 V.']],
  quiz:[['Comment inverser le sens du moteur ?',['Échanger ses deux fils','Retourner la platine','Souffler dessus'],'Le courant passe dans l’autre sens, donc le moteur aussi.'],['Pourquoi ne pas l’alimenter avec la carte Uno ?',['Il demande trop de courant','Il est trop petit','Il est trop bruyant'],'Il pourrait l’abîmer. Le module est plus costaud.']],
- defi:'Colorie un disque de papier léger et observe les couleurs quand il tourne.'},
-{w:6,id:28,t:'Le bouton invisible',sim:'touch',story:'Ohm veut sentir quand on lui fait un câlin. Donne-lui le sens du toucher !',
+ defi:'Avec ton adulte, module éteint et débranché : colle un petit disque de papier colorié au centre de l’hélice. Que deviennent les couleurs quand il tourne ?'},
+{w:6,id:28,first:1,t:'Le bouton invisible',sim:'touch',story:'Ohm veut sentir quand on lui fait un câlin. Donne-lui le sens du toucher !',
  learn:'utiliser un capteur tactile',
  know:'Comme l’écran d’un téléphone, ce capteur sent ton doigt sans qu’on appuie. Il marche même à travers une feuille de papier, mais pas à travers du métal.',
  b:[['off','Capteur tactile',['GND','VCC','SIG']],['w','GND','M:GND'],['w','5V','M:VCC'],['w','D8','M:SIG']],
@@ -820,7 +832,7 @@ void loop() {
  trouble:[['Toujours 0','SIG va sur D8. Éloigne le capteur des objets en métal.'],['Il est lent la première fois','Il s’était endormi pour économiser l’énergie. Il est plus rapide ensuite.']],
  quiz:[['À travers quoi ne marche-t-il pas ?',['Du métal','Du papier','Du plastique fin'],'Le métal bloque la détection.'],['Combien de valeurs pour un bool ?',['2','10','1024'],'Vrai ou faux, c’est tout.']],
  defi:'Cache le capteur sous une feuille décorée : bouton secret ! Ajoute la LED de la mission 1 pour qu’elle s’allume quand tu touches.'},
-{w:6,id:29,t:'Le code secret',sim:'keypad',story:'Dernière porte ! Le cœur d’Ohm est protégé par un clavier. À toi de le connecter pour le réveiller.',
+{w:6,id:29,first:1,t:'Le code secret',sim:'keypad',story:'Dernière porte ! Le cœur d’Ohm est protégé par un clavier. À toi de le connecter pour le réveiller.',
  learn:'lire un clavier de 16 touches',
  know:'Les 16 touches sont rangées en 4 lignes et 4 colonnes. Avec 8 fils, la carte cherche où la ligne et la colonne se croisent, comme à la bataille navale.',
  b:[['off','Clavier 4 × 4',['L1','L2','L3','L4','C1','C2','C3','C4']],['w','D9','M:L1'],['w','D8','M:L2'],['w','D7','M:L3'],['w','D6','M:L4'],['w','D5','M:C1'],['w','D4','M:C2'],['w','D3','M:C3'],['w','D2','M:C4']],
@@ -852,6 +864,6 @@ void loop() {
  see:'Chaque touche appuyée s’écrit dans le moniteur série.',
  trouble:[['Rien ne s’affiche','Règle le moniteur série sur 9600 et vérifie les 8 fils.'],['La mauvaise touche s’affiche','Les fils sont dans le désordre. Refais-les un par un, de D9 à D2.'],['Toute une ligne ne marche pas','Un seul fil est en cause : si 1, 2, 3 et A ne marchent pas, regarde L1 (D9).']],
  quiz:[['Combien de fils pour 16 touches ?',['8','16','4'],'4 lignes + 4 colonnes = 8 fils.'],['La touche 5 est au croisement de…',['Ligne 2, colonne 2','Ligne 1, colonne 5','Ligne 5, colonne 1'],'Comme à la bataille navale !']],
- defi:'Mission ultime : combine ce clavier avec le servomoteur pour fabriquer un coffre-fort qui s’ouvre avec TON code.'}
+ defi:'Mission ultime : combine ce clavier avec le servomoteur pour fabriquer un coffre-fort qui s’ouvre avec TON code. Attention, D9 est déjà prise : branche le servomoteur sur D10 et écris attach(10).'}
 ];
 if (typeof module !== 'undefined') module.exports = {MISSIONS, WORLDS};

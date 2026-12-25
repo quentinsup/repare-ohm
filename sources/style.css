@@ -107,3 +107,11 @@ details{background:#fff;border:2px solid var(--line);border-radius:12px;margin:8
 main>details>.world{padding-left:0;padding-right:0}main>details{margin:20px 0;color:inherit;background:transparent;border-color:var(--trace)}main>details p{padding:0}
 @media(max-width:760px){.pbody{grid-template-columns:1fr}.loupes{grid-template-columns:1fr 1fr;order:-1}.phead{flex-wrap:wrap;gap:12px}.phead p{flex-basis:100%;font-size:18px}.pn{font-size:52px}}
 .loupes .lab{display:none}.plan{scroll-margin-top:78px}@media(max-width:640px){.plan{scroll-margin-top:8px}}
+
+main>details{color:#fff}
+.panel :focus-visible,.doc :focus-visible{outline-color:var(--ink)}.panel .sim :focus-visible{outline-color:var(--sun)}
+h1:focus,h2:focus,h3:focus,.phead p:focus{outline:none}
+.zone:focus{outline:none}.zone:focus-visible{stroke:#17302b;stroke-width:5;fill:#ffc53d55}
+.resume{display:flex;gap:12px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.resume p{margin:0}
+#nosave{max-width:968px;margin:14px auto 0;background:#ffd9a8;color:#4a2500;border-radius:12px;padding:12px 18px;font-weight:600}
+.copybox{width:100%;font:15px/1.5 var(--m);border:2px solid var(--line);border-radius:12px;padding:12px}

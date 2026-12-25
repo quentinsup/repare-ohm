@@ -9,27 +9,28 @@ function where(h,m){ // position d'un point du montage
   if(h.startsWith('M:')){const o=m.b.find(p=>p[0]==='off');return [offX(m)+24+o[2].indexOf(h.slice(2))*27,446]}
   const r=h.match(/^([+-][tb]|[A-J])(\d+)$/);return [X(+r[2]),RY[r[1]]];}
 const offX=m=>m.b.some(p=>p[0]==='psu')?200:484;
-const railName=h=>`rail ${h[0]==='+'?'rouge (+)':'bleu (−)'} du ${h[1]==='b'?'bas':'haut'}, colonne ${h.slice(2)}`;
+const railName=h=>`rail ${h[0]==='+'?'rouge (+)':'bleu (−)'} du ${h[1]==='b'?'bas':'haut'}, vers la colonne ${h.slice(2)}`;
 function nameOf(h,m,first){ if(first&&isPin(h))return `la broche <b>${h}</b> de la carte`;
   if(h.startsWith('M:'))return `la borne <b>${h.slice(2)}</b> (${m.b.find(p=>p[0]==='off')[1].toLowerCase()})`;
   return /^[+-]/.test(h)?`le <b>${railName(h)}</b>`:`le trou <b>${h}</b>`;}
-const wireCol=(p,i,m)=>{const net=p.slice(1,3).join(' ');if(/5V|3V3|\+[bt]/.test(net))return['#d8343c','rouge'];if(/GND|-[bt]/.test(net))return['#222','noir'];return WC[i%WC.length]};
-const OHM={'220':['220 Ω','rouge, rouge, marron',['#c62828','#c62828','#6d4323']],'330':['330 Ω','orange, orange, marron',['#ef7d00','#ef7d00','#6d4323']],'10k':['10 kΩ','marron, noir, orange',['#6d4323','#111','#ef7d00']]};
+const wireCol=(p,i,m)=>{const f=p[2].match(/^M:(marron|rouge|orange|noir)$/);if(f)return({marron:['#8a5a35','marron'],rouge:['#d8343c','rouge'],orange:['#e07b00','orange'],noir:['#222','noir']})[f[1]];const net=p.slice(1,3).join(' ');if(/5V|3V3|\+[bt]/.test(net))return['#d8343c','rouge'];if(/GND|-[bt]/.test(net))return['#222','noir'];return WC[i%WC.length]};
+const OHM={'220':['220 Ω','rouge, rouge, marron',['#c62828','#c62828','#6d4323'],'rouge, rouge, noir, noir'],'330':['330 Ω','orange, orange, marron',['#ef7d00','#ef7d00','#6d4323'],'orange, orange, noir, noir'],'10k':['10 kΩ','marron, noir, orange',['#6d4323','#111','#ef7d00'],'marron, noir, noir, rouge']};
+const BRANCHE=[[/^Servo/,'Sa prise a des trous : utilise des fils à deux pointes (mâle-mâle). Marron = −, rouge = +, orange = ordres.'],[/^Clavier/,'Touches face à toi, prise en bas : de gauche à droite, L1, L2, L3, L4, puis C1, C2, C3, C4. Sa prise a des trous : utilise des fils à deux pointes (mâle-mâle).'],[/^Moteur/,'Enfonce d’abord l’hélice sur son axe. Ses deux fils iront directement dans la platine.'],[/./,'Ses broches sont des pointes : utilise des fils pointe d’un côté, trou de l’autre (mâle-femelle). Lis les noms écrits sur ta pièce, l’ordre peut changer.']];
 function stepText(p,i,m){const c=p[1];switch(p[0]){
- case'w':{const w=wireCol(p,i,m);return[`Relie ${nameOf(p[1],m,1)} à ${nameOf(p[2],m)}.`.replace(/ à le /," au "),`Fil ${w[1]} sur le dessin (une autre couleur marche aussi).`]}
- case'r':return[`Pose une résistance de <b>${OHM[p[1]][0]}</b> entre ${nameOf(p[2],m)} et ${nameOf(p[3],m)}.`,`Anneaux : ${OHM[p[1]][1]}. Elle n’a pas de sens.`+(p[1]==='330'?' Une 220 Ω convient aussi.':'')];
+ case'w':{const w=wireCol(p,i,m);if(m.b.some(q=>/^Moteur/.test(q[1])))return[`Enfonce le <b>fil ${p[2].slice(2)}</b> du moteur dans le <b>${railName(p[1])}</b>.`,'Tes fils ont d’autres couleurs ? Pas grave : ici, les deux sens marchent.'];return[`Relie ${nameOf(p[1],m,1)} à ${nameOf(p[2],m)}.`.replace(/ à le /," au "),`Fil ${w[1]} sur le dessin (une autre couleur marche aussi).`]}
+ case'r':return[`Pose une résistance de <b>${OHM[p[1]][0]}</b> entre ${nameOf(p[2],m)} et ${nameOf(p[3],m)}.`,`Anneaux : ${OHM[p[1]][1]}. Si elle en a 5 : ${OHM[p[1]][3]}, puis un dernier. Tu peux la mettre dans les deux sens.`+(p[1]!=='330'?'':m.id===13?' Ici, pas de 220 Ω : la puce chaufferait.':' Une 220 Ω convient aussi.')];
  case'led':return[`Place la LED <b>${FR[c]}</b> : patte longue dans le trou <b>${p[2]}</b>, patte courte dans le trou <b>${p[3]}</b>.`,'Elle a un sens !'];
- case'buz':return[`Place le <b>${c.toLowerCase()}</b> : patte + (longue) dans le trou <b>${p[2]}</b>, l’autre dans le trou <b>${p[3]}</b>.`,'Si les pattes tombent dans d’autres trous, décale aussi les fils.'];
- case'two':return[`Place la pièce « <b>${c}</b> » entre les trous <b>${p[2]}</b> et <b>${p[3]}</b>.`,'Elle n’a pas de sens.'];
+ case'buz':return[`Place le <b>${c.toLowerCase()}</b> : patte + (longue) dans le trou <b>${p[2]}</b>, l’autre dans le trou <b>${p[3]}</b>.`,(/passif/.test(c)?'Pattes égales ? Cherche le signe +, sinon les deux sens conviennent. ':'')+'Si les pattes tombent dans d’autres trous, décale aussi les fils.'];
+ case'two':return[`Place la pièce « <b>${c}</b> » entre les trous <b>${p[2]}</b> et <b>${p[3]}</b>.`,'Tu peux la mettre dans les deux sens.'];
  case'pot':return[`Place le potentiomètre : ses 3 pattes dans les trous <b>D${c}</b>, <b>D${c+1}</b> et <b>D${c+2}</b>.`,'Si les pattes sont plus écartées, garde 3 colonnes différentes et décale les fils.'];
  case'btn':return[`Pose un bouton à cheval sur la rainure, dans les trous <b>E${c}</b>, <b>E${c+2}</b>, <b>F${c}</b>, <b>F${c+2}</b>.`,'Il doit faire « clic » en s’enfonçant dans la platine.'];
- case'rgb':return[`Place la LED RGB dans les trous <b>D${c}</b>, <b>D${c+1}</b>, <b>D${c+2}</b>, <b>D${c+3}</b>.`,`Sa patte la plus longue va dans le trou D${c+1}. Côté plat face à toi, le rouge est à gauche.`];
+ case'rgb':return[`Place la LED RGB dans les trous <b>D${c}</b>, <b>D${c+1}</b>, <b>D${c+2}</b>, <b>D${c+3}</b>.`,`Sa patte la plus longue va dans le trou D${c+1}. De gauche à droite : rouge, la longue, vert, bleu.`];
  case'chip':return[`Pose la puce 74HC595 à cheval sur la rainure, colonnes <b>${c}</b> à <b>${c+7}</b>.`,'L’encoche (petit creux) va à gauche. Redresse doucement les pattes si besoin.'];
  case'seg1':return[`Place l’afficheur à 1 chiffre à cheval sur la rainure, colonnes <b>${c}</b> à <b>${c+4}</b>.`,'Le point lumineux doit être en bas à droite.'];
  case'seg4':return[`Place l’afficheur à 4 chiffres à cheval sur la rainure, colonnes <b>${c}</b> à <b>${c+5}</b>.`,'Les points sont vers le bas. Les pattes doivent être de chaque côté de la rainure.'];
- case'on':return[`Plante « <b>${c}</b> » dans la ligne J, colonnes <b>${p[2]}</b> à <b>${p[2]+p[3].length-1}</b>.`,`De gauche à droite : ${p[3].length>6?p[3][0]+' … '+p[3].at(-1):p[3].join(', ')}. Vérifie les noms écrits sur ta pièce.`];
- case'off':return[`Pose « <b>${c}</b> » à côté de la platine.`,'Il se branche avec des fils mâle-femelle ou avec sa propre prise. Fie-toi aux noms, l’ordre peut être différent sur ta pièce.'];
- case'psu':return['Enfonce le module d’alimentation au bout de la platine, sur les rails.','Le + du module va sur le rail rouge, le − sur le rail bleu. Laisse-le éteint.'];}}
+ case'on':return[`Plante « <b>${c}</b> » dans la ligne J, colonnes <b>${p[2]}</b> à <b>${p[2]+p[3].length-1}</b>.`,`De gauche à droite : ${p[3].length>6?p[3][0]+' … '+p[3].at(-1):p[3].join(', ')}. ${p[4]||'Vérifie les noms écrits sur ta pièce.'}`];
+ case'off':return[`Pose « <b>${c}</b> » à côté de la platine.`,BRANCHE.find(b=>b[0].test(c))[1]];
+ case'psu':return['Enfonce le module d’alimentation au bout de la platine, sur les rails.','Le + du module va sur le rail rouge, le − sur le rail bleu. Mets sur 3,3 V le petit capuchon (cavalier) du côté des rails du bas. Laisse le module éteint et débranché.'];}}
 const L=(x1,y1,x2,y2,c,w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
 const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
 const chipName=h=>h.replace('M:','').replace(/^([+-])[tb](\d+)$/,(_,a,b)=>`${a==='-'?'−':'+'} col. ${b}`);
@@ -84,4 +85,4 @@ function loupes(m,k){const p=m.b[k];if(p[0]==='psu'||p[0]==='off')return'';const
 /* Encadré des pièces à prendre. */
 function takeBox(p,i,m){const c=p[1],w=p[0]==='w'?wireCol(p,i,m):0;const name=w?`Fil ${w[1]}`:({r:'Résistance '+(OHM[c]||[''])[0],led:'LED '+FR[c],pot:'Potentiomètre',btn:'Bouton-poussoir',rgb:'LED RGB',chip:'Puce 74HC595',seg1:'Afficheur 1 chiffre',seg4:'Afficheur 4 chiffres',psu:'Module d’alimentation'})[p[0]]||c;
  const im=w?svg(120,90,pa('M22 58C44 10 76 86 98 34',w[0],8)+pa('M8 66L22 58M98 34l14-8',G,4)):pic(picOfStep(p));return`<div class="take">${im}<b>1 ×</b><span>${name}</span></div>`}
-if(typeof module!=='undefined')module.exports={stepText,boardSVG};
+if(typeof module!=='undefined')module.exports={stepText,boardSVG,isPin};

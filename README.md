@@ -13,6 +13,7 @@ Après une modification dans `sources/` :
     node sources/build.js repare-ohm.html
     node sources/build.js publication/index.html
 
+`check.js` compare chaque montage à une liste attendue et s'arrête en erreur au moindre écart.
 Les montages et les programmes n'ont pas encore été essayés sur une vraie carte.
 
 ## Licence

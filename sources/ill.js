@@ -9,6 +9,7 @@ const G='#9aa39f',ring=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="
 /* ---- Pièces (120 x 90) ---- */
 const bigLed=(c)=>pa('M52 52v33M68 52v24',G,4)+`<path d="M42 54V30a18 18 0 0 1 36 0v24z" fill="${c}" stroke="#0003"/>`+rc(38,50,44,7,c,2)+pa('M52 32a9 9 0 0 1 6-9','#fff9',4);
 const resPic=b=>pa('M6 45h108',G,4)+rc(28,31,64,28,'#e7cfa0',13,'stroke="#a98c55"')+b.map((c,i)=>rc(37+i*12,31,6,28,c,0)).join('')+rc(80,32,5,26,'#c9a227',0);
+const res5=b=>pa('M6 45h108',G,4)+rc(28,31,64,28,'#9cc7e0',13,'stroke="#5a8aa5"')+b.map((c,i)=>rc(36+i*10+(i===4?4:0),31,5,28,c,0)).join('');
 const modPic=(n,s='')=>rc(16,12,88,54,'#235b8f',6)+s+[0,1,2,3].slice(0,n).map(i=>pa(`M${60-(n-1)*8+i*16} 66v16`,'#e0a05a',4)).join('');
 const PIC={
  uno:rc(18,14,92,62,'#0f7288',7)+rc(8,22,26,18,'#b9c2c0',2)+rc(10,54,20,14,'#222',2)+rc(44,17,60,7,'#142623',1)+rc(50,66,54,7,'#142623',1)+rc(56,44,42,11,'#222',1)+tx(76,39,'UNO',12,'#fff'),
@@ -17,6 +18,7 @@ const PIC={
  wires:[['#d8343c',16],['#222',38],['#e07b00',60]].map(([c,y])=>pa(`M20 ${y}C44 ${y-14} 76 ${y+30} 100 ${y+10}`,c,6)+pa(`M8 ${y+2}L20 ${y}M100 ${y+10}l12 2`,G,3)).join(''),
  led:bigLed('#e5383b'),ledy:bigLed('#f2b705'),ledg:bigLed('#2fa84f'),
  r220:resPic(['#c62828','#c62828','#6d4323']),r330:resPic(['#ef7d00','#ef7d00','#6d4323']),r10k:resPic(['#6d4323','#111','#ef7d00']),
+ r5a:res5(['#c62828','#c62828','#111','#111','#6d4323']),r5b:res5(['#6d4323','#111','#111','#c62828','#6d4323']),
  btn:rc(32,18,56,52,'#3a4643',7)+ci(60,44,17,'#e8ecea')+pa('M40 18V6M80 18V6M40 70v12M80 70v12',G,5),
  pot:rc(24,14,72,54,'#2f6fde',7)+ci(60,40,19,'#e8ecea')+pa('M60 40l10-12','#445',5)+pa('M42 68v16M60 68v16M78 68v16',G,4),
  buz:ci(60,40,32,'#222b29')+ci(60,40,7,'#56625e')+tx(40,30,'+',18,'#fff')+pa('M48 70v16M72 70v12',G,4),
@@ -56,12 +58,12 @@ const arrow=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),p=(d)=>`${x2-15*Math
 const pc=(x,y,z=1)=>`<g transform="translate(${x} ${y}) scale(${z})">${rc(10,0,120,78,'#17302b',7)}${rc(17,7,106,64,'#fff',3)}${pa('M26 20h50M26 32h70M32 44h40M26 56h26','#0f7288',5)}${rc(0,80,140,11,'#7d8a86',4)}</g>`;
 function loopScene(mode){ // ferme | ouvert | envers
  const on=mode==='ferme',p='M130 60H350V205H130Z';
- return scene(pa(mode==='ouvert'?'M130 100V60H215M270 60H350V205H130V175':p,'#c25e00',7)+rc(96,96,68,82,'#333',8)+rc(96,96,68,26,'#d9a531',8)+rc(116,84,28,14,'#8d9692',3)+tx(130,117,'+',24,'#222')+tx(130,168,'−',26,'#fff')+
+ return scene(pa(mode==='ouvert'?'M130 100V60H215M270 60H350V205H130V175':p,'#c25e00',7)+rc(96,96,68,82,'#333',8)+rc(96,96,68,26,'#d9a531',8)+rc(116,84,28,14,'#8d9692',3)+tx(130,117,'+',24,'#222')+tx(130,168,'−',26,'#fff')+rc(206,190,72,30,'#e7cfa0',13,'stroke="#a98c55" stroke-width="2"')+['#c62828','#c62828','#6d4323'].map((c,i)=>rc(216+i*13,190,7,30,c,0)).join('')+rc(262,192,6,26,'#c9a227',0)+tx(242,246,'résistance',18)+
  (on?ci(350,130,62,'#ffd02e','opacity=".45"'):'')+`<g transform="rotate(${mode==='envers'?-90:90} 350 132) translate(290 87)">${''}</g>`+
  `<g transform="translate(350 132) rotate(${mode==='envers'?180:0})"><path d="M-24 -22H24L0 20Z" fill="${on?'#ff3b3b':'#b98a8a'}" stroke="#17302b" stroke-width="3"/>${pa('M-24 22H24','#17302b',5)}</g>`+tx(426,138,on?'Allumée':'Éteinte',18)+
  (mode==='ouvert'?pa('M215 60l48-30','#c25e00',7)+tx(243,96,'coupé !',19,'#a11d23'):'')+(mode==='envers'?tx(350,50,'à l’envers !',19,'#a11d23'):'')+
  (on&&!CALM?[0,1,2,3,4,5].map(i=>`<circle r="6" fill="#ffd02e" stroke="#7a5200" stroke-width="1.5"><animateMotion dur="5s" begin="-${i*.83}s" repeatCount="indefinite" path="M130 90V60H350V205H130V180"/></circle>`).join(''):''),
- {ferme:'Circuit fermé : la pile, le fil et la LED forment une boucle, la LED est allumée',ouvert:'Le fil est coupé, la LED est éteinte',envers:'La LED est branchée à l’envers, elle est éteinte'}[mode]);}
+ {ferme:'Circuit fermé : la pile, les fils, la LED et la résistance forment une boucle, la LED est allumée',ouvert:'Le fil est coupé, la LED est éteinte',envers:'La LED est branchée à l’envers, elle est éteinte'}[mode]);}
 /* La carte Uno en grand. hl = zone entourée */
 const ZONES={usb:[36,42,80,58],jack:[44,186,72,52],num:[150,20,300,48],p13:[179,20,24,48],gndh:[156,20,24,48],power:[186,204,136,56],v5:[214,204,24,56],gnd:[236,204,48,56],ana:[322,204,140,56],a0:[322,204,24,56],L:[150,84,42,30],on:[404,84,44,30],reset:[112,24,36,32]};
 function unoBig(hl,zoom){const D=['GND','13','12','~11','~10','~9','8','7','~6','~5','4','~3','2'],P=['3V3','5V','GND','GND','VIN','','A0','A1','A2','A3','A4','A5'];
@@ -72,12 +74,13 @@ function unoBig(hl,zoom){const D=['GND','13','12','~11','~10','~9','8','7','~6',
  const z=zoom&&ZONES[hl]?(()=>{const[x,y,w,h]=ZONES[hl],W=Math.max(w+60,220),H=W*270/480;return`${Math.max(0,Math.min(480-W,x+w/2-W/2))} ${Math.max(0,Math.min(270-H,y+h/2-H/2))} ${W} ${H}`})():'0 0 480 270';
  return`<svg viewBox="${z}" role="img" aria-label="Dessin de la carte Uno">${rc(0,0,480,270,'#e3efe6',0)}${s}</svg>`;}
 /* Fenêtre du logiciel Arduino. hl = zone, o = options */
-const IZ={verif:[14,44,34,32],send:[50,44,34,32],board:[122,44,196,32],serial:[436,44,34,32],edit:[48,82,424,112],out:[48,200,424,62],file:[8,20,62,22]};
+const IZ={verif:[14,44,34,32],send:[50,44,34,32],board:[122,44,196,32],serial:[436,44,34,32],edit:[48,82,424,112],out:[48,200,424,62],baud:[338,202,132,28],file:[8,20,62,22]};
 function ide(hl,o={}){const code=o.code||['void setup() {','  pinMode(LED_BUILTIN, OUTPUT);','}','void loop() {','  …'];
  let s=rc(0,0,480,270,'#fff',0)+rc(0,0,480,20,'#dfe5e2',0)+tx(10,15,(o.name||'Blink')+' | Arduino IDE',12,'#17302b','start')+tx(16,36,'Fichier',13,'#17302b','start')+tx(76,36,'Modifier   Croquis   Outils   Aide',13,'#17302b','start','xml:space="preserve"')+
  rc(0,42,480,36,'#0b7f85',0)+ci(31,60,13,'#e6f6f5')+pa('M25 60l5 5 8-10','#0b7f85',3.5)+ci(67,60,13,'#e6f6f5')+pa('M60 60h13M68 55l5 5-5 5','#0b7f85',3.5)+rc(126,48,188,24,'#fff',4)+tx(136,65,o.board||'Arduino Uno',14,'#17302b','start')+pa('M298 57l5 6 5-6','#17302b',2.5)+ci(451,58,8,'none','stroke="#fff" stroke-width="3"')+pa('M457 64l6 6','#fff',3.5)+
  rc(0,78,42,192,'#eef2ef',0)+[96,126,156,186].map(y=>rc(12,y,18,18,'#a9b8b2',3)).join('')+(o.empty?'':code.map((l,i)=>tx(56,103+i*20,esc0(l),14,/^\/\//.test(l)?'#6c7a74':'#0f5d6b','start','font-family="Consolas,monospace" xml:space="preserve"')).join(''))+
  rc(42,198,438,72,'#1c2826',0)+tx(56,222,o.out||'',15,o.bad?'#ff9d92':'#8ff0b0','start');
+ if(o.mon)s+=tx(56,222,'Moniteur série',14,'#8ff0b0','start')+rc(342,206,124,20,'#fff',3)+tx(404,221,'9600 baud',13)+o.mon.map((l,i)=>tx(56,242+i*18,l,14,'#fff','start','font-family="Consolas,monospace"')).join('');
  if(o.menu==='ex')s+=rc(8,42,150,96,'#fff',4,'stroke="#8d9692"')+tx(18,64,'Nouveau croquis',13,'#17302b','start')+tx(18,86,'Ouvrir…',13,'#17302b','start')+rc(10,94,146,24,'#cfe8d6',2)+tx(18,111,'Exemples            ›',13,'#17302b','start','xml:space="preserve"')+rc(158,94,120,52,'#fff',4,'stroke="#8d9692"')+rc(160,96,116,24,'#cfe8d6',2)+tx(168,113,'01.Basics        ›',13,'#17302b','start','xml:space="preserve"')+tx(168,136,'02.Digital',13,'#17302b','start')+rc(278,94,120,74,'#fff',4,'stroke="#8d9692"')+tx(288,113,'AnalogRead…',13,'#17302b','start')+rc(280,142,116,24,'#ffc53d',2)+tx(288,159,'Blink',14,'#17302b','start')+tx(288,135,'BareMinimum',13,'#17302b','start');
  if(o.menu==='board')s+=rc(126,74,230,84,'#fff',4,'stroke="#8d9692"')+rc(128,76,226,28,'#ffc53d',2)+tx(138,95,'Arduino Uno   –   COM3',14,'#17302b','start','xml:space="preserve"')+tx(138,122,'Sélectionner une autre carte',13,'#17302b','start')+tx(138,140,'et un autre port…',13,'#17302b','start');
  if(hl)s+=ring(...IZ[hl]);return svg(480,270,s,'Dessin de la fenêtre du logiciel Arduino');}
@@ -89,7 +92,12 @@ function breadX(mode){const N=14,[s,W]=base(N);let h='';const strip=(x,y,w,hh,c)
  if(mode==='gap')h+=strip(X(5)-7,RY.E-8,14,96,'#1f8a4c')+strip(X(5)-7,RY.J-8,14,96,'#2f6fde');
  if(mode==='rail')h+=strip(X(1)-8,RY['+b']-7,X(N)-X(1)+16,14,'#d8343c')+strip(X(1)-8,RY['-b']-7,X(N)-X(1)+16,14,'#2f6fde');
  return svg(W+10,392,h?s.replace(/$/,'')+h:s,'Dessin de la platine avec ses liaisons cachées');}
+const trou=(x,y)=>rc(x-5,y-5,10,10,'#7f8a85',1);
 const ILL={
+ volt:()=>scene(rc(40,70,64,120,'#333',8)+rc(40,70,64,36,'#d9a531',8)+rc(60,58,24,14,'#8d9692',3)+tx(72,98,'+',26,'#222')+tx(72,176,'−',28,'#fff')+arrow(126,130,196,130)+arrow(214,130,284,130)+arrow(302,130,372,130)+tx(250,96,'la tension pousse',22)+tx(250,176,'5 V',36,'#a11d23')+at(372,70,.9,'led')+tx(240,240,'V se lit « volts »',20),'Une pile pousse l’électricité vers la LED'),
+ bend:()=>scene(tx(120,40,'1. Je plie',21)+pa('M40 110V160M200 110V160M40 110H200',G,6)+rc(82,92,76,36,'#e7cfa0',15,'stroke="#a98c55"')+['#c62828','#c62828','#6d4323'].map((c,i)=>rc(94+i*15,92,8,36,c,0)).join('')+arrow(218,120,262,120)+tx(368,40,'2. Je plante',21)+rc(276,160,186,84,'#f0f1ea',8,'stroke="#bfc4b5" stroke-width="2"')+[0,1,2].map(j=>[...Array(7)].map((_,i)=>trou(296+i*24,180+j*22)).join('')).join('')+pa('M320 100V180M416 100V180M320 100H416',G,6)+rc(338,84,60,32,'#e7cfa0',13,'stroke="#a98c55"')+['#c62828','#c62828','#6d4323'].map((c,i)=>rc(347+i*12,84,7,32,c,0)).join('')+tx(120,206,'comme un petit pont',18),'Les deux pattes de la résistance sont pliées en forme de pont, puis plantées'),
+ buzz:()=>scene(tx(120,36,'ACTIF',24)+ci(120,128,66,'#222b29')+ci(98,128,7,'#cfd6d3')+ci(142,128,7,'#cfd6d3')+tx(120,222,'dessous noir, fermé',19)+tx(120,248,'« biiip » tout seul',17)+tx(360,36,'PASSIF',24)+ci(360,128,66,'#222b29')+ci(360,128,54,'#2c9a4b')+pa('M330 108h26M366 152h24M346 160h14','#d9e8c9',4)+ci(338,128,7,'#cfd6d3')+ci(382,128,7,'#cfd6d3')+tx(360,222,'petit circuit vert',19)+tx(360,248,'tu choisis la note',17),'Les deux buzzers vus de dessous : l’actif est noir et fermé, le passif montre un circuit vert'),
+ pointes:()=>scene(pa('M150 75H440','#e07b00',10)+rc(96,60,62,30,'#222',5)+pa('M60 75H96',G,7)+tx(110,126,'pointe = mâle',20)+pa('M150 195H440','#2f6fde',10)+rc(76,178,82,34,'#222',5)+rc(76,188,14,14,'#fff',1)+tx(110,246,'trou = femelle',20)+tx(330,126,'entre dans un trou',18)+tx(330,246,'se met sur une pointe',18),'Un bout de fil avec une pointe, un autre avec un trou'),
  box:()=>scene(pa('M70 120h340l-26 130H96z','#8a5a35',4,'#c98f5a')+at(90,30,1.1,'uno')+at(200,18,1,'bread')+at(300,46,.9,'led')+tx(240,195,'KIT',44,'#6d4323'),'Une boîte qui contient les pièces du kit'),
  chain:()=>scene(pc(18,80,.95)+arrow(156,122,186,122)+at(186,66,1.15,'uno')+arrow(326,122,356,122)+ci(420,96,48,'#ffd02e','opacity=".5"')+at(346,50,1.25,'led')+tx(84,205,'Tu écris',19)+tx(258,205,'Elle obéit',19)+tx(420,205,'Ça s’allume',19),'Tu écris un programme sur l’ordinateur, la carte obéit et la LED s’allume'),
  one:k=>scene(at(90,18,2.5,k),'Dessin de la pièce'),
