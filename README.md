@@ -14,3 +14,11 @@ Après une modification dans `sources/` :
     node sources/build.js publication/index.html
 
 Les montages et les programmes n'ont pas encore été essayés sur une vraie carte.
+
+## Licence
+
+[MIT-0](LICENSE) : utilisation, modification, partage et vente libres, sans condition
+et sans obligation de citer l'auteur. Le jeu est fourni sans garantie.
+
+La licence couvre le contenu de ce dépôt, pas la documentation d'origine du kit Miuzei
+ni les marques citées, qui appartiennent à leurs propriétaires.
