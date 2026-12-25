@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Répare Ohm – le jeu pour débuter avec Arduino</title><meta name="claude:search" content="Jeu éducatif en français pour débuter avec Arduino dès 11 ans, sans aucune connaissance. On répare Ohm, un robot en panne, en 38 étapes : préparations en images, montages pas à pas façon notice de briques, programmes à compléter, simulations, quiz et étoiles. Repères quand un adulte est requis. Fond vert circuit imprimé, carte des missions en pastilles cuivrées. Tutoriel électronique, kit Uno R3, programmation pour enfants."><style>:root{--pcb:#0d3b34;--pcb2:#12493f;--trace:#1d6a5a;--cu:#e0a05a;--cu2:#f3c78f;--paper:#fbf8f0;--card:#fff;--ink:#17302b;--mut:#56706a;--line:#d9dccf;--red:#d8343c;--ok:#1f8a4c;--sun:#f6b93b;--code:#112824;
+--f:"Segoe UI Variable Display","Segoe UI",ui-rounded,system-ui,sans-serif;--m:"Cascadia Code",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--pcb);color:var(--ink);font:17px/1.55 var(--f)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}p{margin:0 0 12px}
+.top{position:sticky;top:0;z-index:5;background:var(--pcb);color:#fff;border-bottom:2px solid var(--trace)}
+.top>div{max-width:1000px;margin:auto;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.top b{font-size:18px}.top .sp{flex:1}
+.lnk{background:none;border:0;color:#fff;padding:8px 4px;text-decoration:underline;text-underline-offset:4px}
+.score{font-variant-numeric:tabular-nums;white-space:nowrap}
+main{max-width:1000px;margin:auto;padding:0 16px 64px}
+/* accueil */
+.hero{display:grid;grid-template-columns:1fr 250px;gap:32px;align-items:center;color:#fff;padding:36px 0 24px}
+.hero h1{font-size:clamp(34px,6vw,56px);font-weight:800;letter-spacing:-.02em}
+.hero p{font-size:19px;max-width:34em;color:#d8e8e2;margin:14px 0 20px}
+.hero svg{width:100%;height:auto}
+.go{background:var(--cu);color:#24170a;border:0;border-radius:12px;padding:13px 24px;font-weight:700;font-size:18px;min-height:48px}
+.go:hover{background:var(--cu2)}.go:disabled{background:#c9cec6;color:#5e6d68;cursor:not-allowed}
+.sec{background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 20px;font-weight:600;min-height:48px}.sec:hover{border-color:var(--trace)}.sec:disabled{opacity:.4;cursor:default}
+.world{padding:22px 0 8px;color:#fff}
+.world h2{font-size:23px}.world .s{color:#a9cabf;margin:2px 0 14px}
+.path{display:flex;flex-wrap:wrap;align-items:flex-start;row-gap:22px}
+.pad{position:relative;flex:0 0 122px;background:none;border:0;color:#fff;padding:0 4px;text-align:center;font-size:14px;line-height:1.25}
+.pad::before{content:"";position:absolute;left:0;right:0;top:31px;height:6px;background:var(--trace)}
+.pad:first-child::before{left:50%}.pad:last-child::before{right:50%}.pad:only-child::before{display:none}
+.pad.done::before{background:var(--cu)}
+.pad i{position:relative;display:grid;place-items:center;width:68px;height:68px;margin:0 auto 8px;border-radius:50%;font:800 23px/1 var(--f);background:var(--pcb2);border:6px solid var(--trace);color:#9cc0b5}
+.pad.done i{background:var(--cu);border-color:var(--cu2);color:#2b1a08}
+.pad.now i{background:#fff;border-color:var(--sun);color:var(--ink);animation:pulse 1.8s infinite}
+.pad:disabled{cursor:not-allowed;color:#9cc0b5}
+.pad:not(:disabled):hover i{border-color:#fff}
+.stars{display:block;color:var(--sun);letter-spacing:2px;font-size:15px;min-height:19px}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #f6b93b33}}
+/* mission */
+.panel{background:var(--paper);border-radius:18px;margin-top:22px;overflow:hidden}
+.mh{padding:24px 28px 18px}.mh .k{color:var(--mut);font-size:15px}.mh h1{font-size:clamp(27px,4.4vw,38px);font-weight:800;letter-spacing:-.01em;margin-top:2px}
+.steps{display:flex;gap:6px;padding:0 28px;flex-wrap:wrap}
+.steps button{border:0;background:#e9ebdf;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:600;color:var(--mut);min-height:40px}
+.steps button[aria-current]{background:var(--ink);color:#fff}.steps button.ok:not([aria-current]){background:#cfe8d6;color:#14522f}
+.steps button:disabled{opacity:.55;cursor:not-allowed}
+.body{padding:24px 28px 28px;min-height:300px}.body h2{font-size:23px;margin-bottom:10px}.body h3{font-size:18px;margin:20px 0 8px}
+.body>p{max-width:42em}
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.say{display:flex;gap:16px;align-items:center;margin-bottom:18px}.say svg{width:92px;flex:none}
+.say p{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin:0;font-size:19px}
+.know{background:#e3efe6;border-radius:12px;padding:14px 18px;margin:16px 0}
+.safe{background:#fde8e4;border-radius:12px;padding:14px 18px;margin:16px 0}
+.know b,.safe b{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px}
+.cards>div{background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px}.cards b{display:block;margin-bottom:3px}.cards p{margin:0;font-size:16px}
+.mat{list-style:none;padding:0;margin:0;columns:2 260px}.mat li{break-inside:avoid}
+.mat label{display:flex;gap:10px;padding:8px 0;align-items:center;cursor:pointer}input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok);flex:none}
+.build{overflow-x:auto;background:#fff;border:2px solid var(--line);border-radius:14px}.build svg{display:block;min-width:660px;width:100%;height:auto}
+.task{display:flex;gap:14px;align-items:center;margin:14px 0;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.task p{flex:1;margin:0;font-size:19px}.task small{color:var(--mut);display:block;font-size:15px}
+.bar{height:8px;background:#e2e5d8;border-radius:4px;overflow:hidden;margin:14px 0 0}.bar i{display:block;height:100%;background:var(--ok);transition:width .25s}
+.code{background:var(--code);color:#e6f1ec;border-radius:14px;padding:18px;overflow-x:auto;font:15px/1.6 var(--m);margin:0;tab-size:2;white-space:pre}
+.code .c{color:#8fb3a7}.code .h{background:var(--sun);color:#241a02;border-radius:5px;padding:1px 8px;font-weight:700}
+.opts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.opt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 18px;min-height:48px;text-align:left;font-weight:600}.opt:not(:disabled):hover{border-color:var(--trace)}
+.opt.y{background:#cfe8d6;border-color:var(--ok);color:#14522f}.opt.n{background:#fde0dc;border-color:var(--red);color:#8c1b21;text-decoration:line-through}
+.opt.mono{font-family:var(--m);font-size:15px}
+.msg{min-height:28px;margin:8px 0;font-weight:600}.msg.y{color:#14522f}.msg.n{color:#8c1b21}
+dl{display:grid;grid-template-columns:minmax(130px,max-content) 1fr;gap:8px 18px;margin:0}dt{font:600 14.5px/1.6 var(--m)}dd{margin:0}
+details{background:#fff;border:2px solid var(--line);border-radius:12px;margin:8px 0}summary{padding:11px 16px;font-weight:600;cursor:pointer}details p{padding:0 16px 4px}
+.sim{background:var(--code);color:#e6f1ec;border-radius:14px;padding:22px;min-height:170px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center}
+.sim label{display:flex;flex-direction:column;gap:6px;min-width:190px;font-size:15px}.sim input[type=range]{width:100%;height:28px;accent-color:var(--cu)}
+.sim button{background:var(--cu);color:#24170a;border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:46px;touch-action:manipulation;user-select:none}
+.ld{width:46px;height:46px;border-radius:50%;background:var(--c,#ff3b3b);opacity:var(--o,.16);box-shadow:0 0 calc(var(--o,0)*34px) var(--c,#ff3b3b)}
+.ser{font:15px/1.55 var(--m);background:#07130f;border-radius:8px;padding:12px;width:min(100%,340px);height:130px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;white-space:pre}
+.lcd{font:600 21px/1.4 var(--m);background:#a9c934;color:#1b2a05;border-radius:6px;border:8px solid #2b3530;padding:8px 12px;width:260px;height:92px;white-space:pre;overflow:hidden}
+.kp{display:grid;grid-template-columns:repeat(4,50px);gap:7px}.kp button{padding:0}
+.q{margin-bottom:26px}.q p{font-size:19px;font-weight:600;margin-bottom:6px}.q .opts{flex-direction:column;align-items:stretch;max-width:520px}
+.win{text-align:center;padding:16px 0}.win svg{width:170px}.win .stars{font-size:52px;letter-spacing:8px;height:auto;line-height:1.2;color:#d98a00}
+.win .defi{text-align:left;background:#fff3d6;border-radius:14px;padding:18px 22px;margin:22px auto;max-width:580px}.win .foot{justify-content:center}
+.ord{list-style:none;padding:0;max-width:600px}.ord button{width:100%;margin:5px 0}
+.resi{display:block;max-width:360px;width:100%;margin:8px 0}
+.doc{color:var(--ink);background:var(--paper);border-radius:18px;margin-top:22px;padding:26px 28px}.doc h1{font-size:32px;margin-bottom:12px}.doc h2{font-size:21px;margin:26px 0 8px}.doc li{margin-bottom:8px;max-width:44em}.doc p{max-width:44em}
+.mode{display:flex;gap:12px;align-items:center;margin:12px 0}
+@media(max-width:640px){.top{position:static}.top>div{gap:0 12px;padding:6px 16px}.top .score{order:3;flex-basis:100%;font-size:15px;padding-bottom:4px}body{font-size:16px}.hero{grid-template-columns:1fr;padding-top:22px}.hero svg{max-width:170px;order:-1;margin:auto}.mh,.body,.doc{padding-left:16px;padding-right:16px}.steps{padding:0 16px}.steps button{padding:8px 10px;font-size:14px}.pad{flex-basis:33.33%}.say svg{width:62px}.say p,.task p{font-size:17px}.task{flex-wrap:wrap}.task p{flex-basis:100%}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.adult{display:flex;gap:14px;align-items:flex-start;border-radius:12px;padding:14px 18px;margin:0 0 18px;max-width:none}.adult svg{flex:none;margin-top:2px}.adult b{display:block}
+.adult.lv2{background:#ffd9a8;color:#4a2500;border:3px solid #c25e00}.adult.lv1{background:#e2ecfb;color:#16365f;border:2px solid #8fb1e2}
+.adult label{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:700;cursor:pointer;min-height:44px}
+.tag{display:inline-flex;gap:7px;align-items:center;border-radius:8px;padding:4px 10px;margin-top:10px;font-weight:600;font-size:15px}.tag svg{width:20px;height:18px}
+.tag.lv2,.pad em.lv2{background:#ffb65c;color:#3a1c00}.tag.lv1,.pad em.lv1{background:#cfe0fa;color:#16365f}
+.pad em{position:absolute;top:-5px;left:calc(50% + 14px);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--pcb);z-index:1}.pad em svg{width:18px;height:17px}
+.legend{display:flex;gap:8px 14px;flex-wrap:wrap}.legend .tag{margin:0}
+.deck{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;max-width:720px}.deck figure{margin:0;background:#e3efe6;display:grid;place-items:center}.deck figure svg{display:block;width:100%;max-height:min(52vh,400px)}
+.deck .cap{padding:16px 22px 4px;min-height:128px}.deck .cap h3{margin:0 0 6px;font-size:22px}.deck .cap p{font-size:19px;max-width:36em}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 22px 18px;font-weight:600}.fin{color:#14522f}
+.hl{animation:blink 1.1s infinite}@keyframes blink{50%{stroke-opacity:.25}}
+.pics{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.pics svg{display:block;width:130px;margin:0 auto 6px}.mat svg{width:66px;flex:none}.task>svg{width:104px;flex:none}
+.cards .opt svg{width:100%;max-width:300px;display:block;margin:auto}.pics .opt svg{max-width:130px}
+.walk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#e3efe6;border-radius:14px;padding:14px 18px;margin-bottom:12px}.walk p{flex:1 1 300px;margin:0;font-size:18px;min-height:56px}
+.ln{display:block;padding:0 8px;margin:0 -8px;border-radius:5px}.walk~.code .ln:not(.on){opacity:.5}.ln.on{background:#2d5a50}
+@media(max-width:640px){.deck .cap{padding:14px 16px 0}.deck .cap p{font-size:17px}.dnav{padding:8px 16px 14px}.task>svg{width:84px}}
+.plan{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;margin:14px 0}.plan .dnav{padding-top:14px}.plan .bar{margin:0;border-radius:0}
+.phead{display:flex;gap:18px;align-items:center;padding:16px 18px}.phead p{flex:1;margin:0;font-size:20px}.phead small{display:block;color:var(--mut);font-size:16px;margin-top:4px}
+.pn{font-size:64px;line-height:1;font-weight:800;min-width:1.1em;text-align:center}.pn.ok{color:var(--ok)}
+.take{background:#dcecfb;border:3px solid var(--ink);border-radius:8px;padding:8px 12px;text-align:center;min-width:148px;line-height:1.25}.take svg{display:block;width:112px;margin:auto}.take span{display:block;font-size:15px}
+.pbody{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:12px;padding:0 14px;align-items:start}.pbody .build{border:0;border-radius:8px}.pbody .build:only-child{grid-column:1/-1}
+.loupes{display:grid;gap:12px}.loupes figure{margin:0;text-align:center;font-weight:700}.loupes svg{display:block;width:100%;border:4px solid var(--ink);border-radius:14px;background:#fff}.loupes:empty{display:none}
+@media(prefers-reduced-motion:no-preference){.drop{animation:drop .7s ease-out}}@keyframes drop{from{transform:translateY(-46px);opacity:0}}
+main>details>.world{padding-left:0;padding-right:0}main>details{margin:20px 0;color:inherit;background:transparent;border-color:var(--trace)}main>details p{padding:0}
+@media(max-width:760px){.pbody{grid-template-columns:1fr}.loupes{grid-template-columns:1fr 1fr;order:-1}.phead{flex-wrap:wrap;gap:12px}.phead p{flex-basis:100%;font-size:18px}.pn{font-size:52px}}
+.loupes .lab{display:none}.plan{scroll-margin-top:78px}@media(max-width:640px){.plan{scroll-margin-top:8px}}
+</style></head>
+<body><header class="top"><div><button class="lnk" id="hm" style="text-decoration:none"><b>Répare Ohm</b></button><span class="sp"></span><span class="score" id="score"></span><button class="lnk" id="pa">Pour les adultes</button></div></header><main id="app"></main>
+<script>
+const R = String.raw;
+const WORLDS = [
+  {n:'Camp de base', s:'Prépare ton matériel', part:'les antennes'},
+  {n:'Vallée des lumières', s:'LED et boutons', part:'les yeux'},
+  {n:'Forêt des sons', s:'Buzzers, couleurs et capteurs', part:'la bouche'},
+  {n:'Cité des chiffres', s:'Puces et afficheurs', part:'l’écran du ventre'},
+  {n:'Atelier des moteurs', s:'Ça bouge !', part:'les bras'},
+  {n:'Station d’exploration', s:'Mesurer le monde', part:'les capteurs'},
+  {n:'Grand labo final', s:'Les derniers pouvoirs', part:'le cœur'}
+];
+// Raccourcis de câblage
+const rails = [['w','5V','+b1'],['w','GND','-b1']];
+const gnd = [['w','GND','-b1']];
+const pot = (c, sig) => [['pot',c],['w','+b'+c,'A'+c],['w','-b'+(c+2),'A'+(c+2)],['w',sig,'A'+(c+1)]];
+const ledAt = (col, c, pin, v='220') => [['led',col,'D'+c,'D'+(c+1)],['r',v,'B'+(c+1),'-b'+(c+1)],['w',pin,'A'+c]];
+const lcd = [...rails,
+  ['on','Écran LCD1602',10,['VSS','VDD','V0','RS','RW','E','D0','D1','D2','D3','D4','D5','D6','D7','A','K']],
+  ['w','G10','-b10'],['w','G11','+b11'],
+  ['pot',4],['w','+b4','A4'],['w','-b6','A6'],['w','A5','G12'],
+  ['w','D12','G13'],['w','G14','-b14'],['w','D11','G15'],
+  ['w','D5','G20'],['w','D4','G21'],['w','D3','G22'],['w','D2','G23'],
+  ['r','220','F24','E24'],['w','A24','+b24'],['w','G25','-b25']];
+
+const MISSIONS = [
+/* ---------- LUMIÈRES ---------- */
+{w:1,id:1,t:'Le premier clin d’œil',sim:'blink',story:'Ohm essaie d’ouvrir un œil. Aide-le à faire clignoter sa toute première LED !',
+ learn:'allumer et éteindre une LED avec un programme',
+ know:'Une LED a un sens : sa patte longue va vers le + (la broche), sa patte courte vers le − (GND). Et elle a toujours besoin d’une résistance.',
+ b:[...gnd,...ledAt('red',10,'D13')],
+ code:R`int led = 13;               // la LED est sur la broche 13
+
+void setup() {              // se lance une seule fois
+  pinMode(led, OUTPUT);     // la broche 13 envoie du courant
+}
+
+void loop() {               // recommence sans arrêt
+  digitalWrite(led, HIGH);  // allume
+  delay(1000);              // attend 1 seconde
+  digitalWrite(led, ⟦LOW|HIGH|OUTPUT⟧);   // éteint
+  delay(1000);
+}`,hint:'HIGH allume. Il faut le contraire pour éteindre.',
+ ex:[['setup()','Les réglages du début. La carte les fait une seule fois.'],['loop()','La boucle. La carte la répète sans arrêt.'],['delay(1000)','Une pause de 1000 millièmes de seconde, donc 1 seconde.'],['int led = 13;','On donne un nom au nombre 13. Chaque ordre finit par un point-virgule.']],
+ see:'La LED s’allume 1 seconde, s’éteint 1 seconde, et recommence.',
+ trouble:[['La LED reste éteinte','Retourne-la : la patte longue doit être du côté de D13. Vérifie aussi le câble USB.'],['Elle reste allumée','Il manque peut-être la ligne avec LOW. Téléverse à nouveau.'],['Elle est très faible','Ta résistance est sans doute trop grande : prends 220 Ω (rouge, rouge, marron).']],
+ quiz:[['Quelle patte de la LED va vers le + ?',['La longue','La courte','N’importe laquelle'],'La longue patte, c’est l’anode : le côté +.'],['Que fait delay(500) ?',['Une pause d’une demi-seconde','500 clignotements','Une pause de 500 secondes'],'1000 = 1 seconde, donc 500 = une demi-seconde.']],
+ defi:'Change les deux delay pour qu’Ohm cligne de l’œil très vite. À partir de quelle valeur ne vois-tu plus le clignotement ?'},
+{w:1,id:2,t:'La vague de lumière',sim:'chase',story:'Six LED s’alignent sur le bras d’Ohm. Fais courir la lumière de l’une à l’autre !',
+ learn:'répéter un ordre avec une boucle for',
+ know:'Au lieu d’écrire six fois le même ordre, on utilise une boucle « for » : elle compte à ta place.',
+ b:[...gnd,...ledAt('red',4,'D2'),...ledAt('yellow',8,'D3'),...ledAt('green',12,'D4'),...ledAt('red',16,'D5'),...ledAt('yellow',20,'D6'),...ledAt('green',24,'D7')],
+ code:R`int premiere = 2;           // première broche
+int nombre = 6;             // nombre de LED
+
+void setup() {
+  for (int i = premiere; i < premiere + nombre; i++) {
+    pinMode(i, OUTPUT);
+  }
+}
+
+void loop() {
+  for (int i = premiere; i < premiere + nombre; i⟦++|--|==⟧) {
+    digitalWrite(i, LOW);   // éteint une LED, puis la suivante
+    delay(200);
+  }
+  for (int i = premiere; i < premiere + nombre; i++) {
+    digitalWrite(i, HIGH);  // allume une LED, puis la suivante
+    delay(200);
+  }
+}`,hint:'On veut passer de 2 à 3, puis à 4… donc ajouter 1.',
+ ex:[['for (…; …; …)','Départ ; jusqu’où on va ; comment on avance.'],['i++','Ajoute 1 à i.'],['i','Un compteur : il vaut 2, puis 3, puis 4… C’est aussi le numéro de la broche.']],
+ see:'Les LED s’éteignent une par une, puis se rallument une par une.',
+ trouble:[['La vague saute dans le désordre','Vérifie l’ordre des fils : D2, D3, D4, D5, D6, D7, de gauche à droite.'],['Une LED reste éteinte','Vérifie son sens et sa résistance.']],
+ quiz:[['À quoi sert une boucle for ?',['À répéter des ordres','À faire un nœud','À éteindre la carte'],'Elle évite de recopier dix fois la même ligne.'],['Si i vaut 4, que donne i++ ?',['5','3','44'],'++ ajoute 1.']],
+ defi:'Remplace 200 par 60 : la vague devient une fusée. Peux-tu la faire revenir en arrière avec i-- ?'},
+{w:1,id:3,t:'Le feu tricolore',sim:'traffic',story:'Le quartier d’Ohm a besoin d’un feu de circulation. Te voilà chef du trafic !',
+ learn:'enchaîner des actions au bon moment',
+ know:'Un programme lit les ordres du haut vers le bas. L’ordre des lignes, c’est l’ordre des lumières.',
+ b:[...gnd,...ledAt('red',5,'D3'),...ledAt('yellow',12,'D5'),...ledAt('green',19,'D7')],
+ code:R`int rouge = 3;
+int jaune = 5;
+int vert  = 7;
+
+void setup() {
+  pinMode(rouge, OUTPUT);
+  pinMode(jaune, OUTPUT);
+  pinMode(vert, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(vert, HIGH);       // on passe
+  delay(5000);
+  digitalWrite(vert, LOW);
+
+  for (int i = 0; i < ⟦3|5|10⟧; i++) {   // le jaune clignote 3 fois
+    delay(500);
+    digitalWrite(jaune, HIGH);
+    delay(500);
+    digitalWrite(jaune, LOW);
+  }
+
+  delay(500);
+  digitalWrite(rouge, HIGH);      // stop
+  delay(5000);
+  digitalWrite(rouge, LOW);
+}`,hint:'Lis le commentaire au bout de la ligne : combien de fois ?',
+ ex:[['i < 3','La boucle continue tant que i est plus petit que 3 : 0, 1, 2. Cela fait trois tours.'],['delay(5000)','Le feu reste allumé 5 secondes.']],
+ see:'Vert 5 secondes, jaune qui clignote 3 fois, rouge 5 secondes, puis ça recommence.',
+ trouble:[['Une seule LED ne marche pas','Vérifie sa broche : rouge D3, jaune D5, vert D7. Vérifie aussi que sa patte courte rejoint le rail −.']],
+ quiz:[['La boucle « i = 0 ; i < 3 » fait combien de tours ?',['3','2','4'],'i prend les valeurs 0, 1 et 2 : trois tours.'],['Dans quel ordre la carte lit-elle les lignes ?',['De haut en bas','Au hasard','De bas en haut'],'Toujours du haut vers le bas.']],
+ defi:'Ajoute un feu pour les piétons : il doit être vert quand le feu des voitures est rouge.'},
+{w:1,id:4,t:'Le bouton qui tourne',sim:'potblink',story:'Le cœur d’Ohm bat trop vite… ou trop lentement. Construis un bouton pour régler son rythme.',
+ learn:'lire une mesure avec analogRead',
+ know:'Un potentiomètre est une résistance que l’on règle en tournant. Sa patte du milieu envoie une tension entre 0 et 5 V. La carte la transforme en nombre, de 0 à 1023.',
+ b:[...rails,...ledAt('red',10,'D13'),...pot(20,'A0')],
+ code:R`int bouton = A0;
+int led = 13;
+
+void setup() {
+  pinMode(led, OUTPUT);
+  Serial.begin(9600);                 // ouvre la messagerie
+}
+
+void loop() {
+  int mesure = ⟦analogRead|digitalWrite|delay⟧(bouton);    // de 0 à 1023
+  Serial.println(mesure);             // écrit le nombre
+
+  int pause = map(mesure, 0, 1023, 50, 500);
+  digitalWrite(led, HIGH);
+  delay(pause);
+  digitalWrite(led, LOW);
+  delay(pause);
+}`,hint:'« read » veut dire « lire » en anglais.',
+ ex:[['analogRead(A0)','Mesure la tension et donne un nombre entre 0 et 1023.'],['map(…)','Une règle de conversion : 0 à 1023 devient 50 à 500.'],['Serial.println(…)','Écrit un message dans le moniteur série.']],
+ see:'Tourne le bouton : la LED clignote plus vite ou plus lentement. Dans le moniteur série (9600), les nombres changent.',
+ trouble:[['La vitesse ne change pas','La patte du milieu doit aller sur A0, celles des côtés sur 5V et GND.'],['Les pattes ne tombent pas dans mes trous','Utilise trois colonnes différentes, et décale les fils avec elles.'],['Ça marche à l’envers','Ce n’est pas grave : échange les deux fils des côtés.']],
+ quiz:[['Quel est le plus grand nombre donné par analogRead ?',['1023','255','100'],'La mesure va de 0 à 1023, donc 1024 valeurs possibles.'],['Où branche-t-on la patte du milieu ?',['Sur A0','Sur 5V','Sur GND'],'C’est elle qui envoie la mesure.']],
+ defi:'Change 50 et 500 dans map(). Peux-tu créer un cœur tout calme ?'},
+{w:1,id:5,t:'Le bouton-poussoir',sim:'button',story:'Ohm veut un interrupteur : il appuie, ça s’allume. Il lâche, ça s’éteint.',
+ learn:'prendre une décision avec if et else',
+ know:'Quand personne n’appuie, la broche ne sait pas quoi lire : on dit qu’elle « flotte ». La résistance de 10 kΩ la ramène doucement à 0.',
+ b:[...rails,['btn',18],['w','+b18','A18'],['w','D2','J20'],['r','10k','H20','-t20'],['w','-b28','-t28'],...ledAt('red',8,'D13')],
+ code:R`const int bouton = 2;
+const int led = 13;
+
+void setup() {
+  pinMode(led, OUTPUT);
+  pinMode(bouton, ⟦INPUT|OUTPUT|HIGH⟧);      // cette broche écoute
+}
+
+void loop() {
+  int etat = digitalRead(bouton);
+
+  if (etat == HIGH) {          // si on appuie
+    digitalWrite(led, HIGH);
+  } else {                     // sinon
+    digitalWrite(led, LOW);
+  }
+}`,hint:'OUTPUT = sortie. Ici, la broche écoute : c’est une entrée.',
+ ex:[['if … else','Si c’est vrai, fais ceci. Sinon, fais cela.'],['==','Deux signes égal pour comparer. Un seul signe = sert à ranger une valeur.'],['const','Une valeur qui ne changera jamais.']],
+ see:'La LED s’allume seulement pendant que tu appuies. La petite LED « L » de la carte fait pareil.',
+ trouble:[['Rien ne se passe','Le bouton doit être à cheval sur la rainure. Les deux fils partent de pattes en diagonale.'],['La LED s’allume toute seule','La broche flotte : vérifie la résistance de 10 kΩ entre D2 et le rail −, et le fil qui relie les deux rails −.']],
+ quiz:[['Que veut dire « else » ?',['Sinon','Encore','Stop'],'if = si, else = sinon.'],['À quoi sert la résistance de 10 kΩ ?',['À ramener la broche à 0 quand on n’appuie pas','À rendre la LED rouge','À alimenter la carte'],'Sans elle, la broche lirait n’importe quoi.']],
+ defi:'Inverse la magie : la LED doit s’éteindre quand tu appuies.'},
+{w:1,id:6,t:'La lumière qui respire',sim:'fade',story:'Ohm s’endort. Sa lumière doit respirer tout doucement…',
+ learn:'régler la force d’une lumière',
+ know:'Les broches marquées ~ (3, 5, 6, 9, 10, 11) savent clignoter si vite que ton œil voit une lumière plus ou moins forte. Cette astuce s’appelle la PWM.',
+ b:[...gnd,...ledAt('green',10,'D5')],
+ code:R`int led = 5;                 // une broche avec ~
+
+void setup() {
+  pinMode(led, OUTPUT);
+}
+
+void loop() {
+  for (int force = 0; force <= ⟦255|1023|5⟧; force += 5) {
+    analogWrite(led, force);   // de plus en plus fort
+    delay(30);
+  }
+  for (int force = 255; force >= 0; force -= 5) {
+    analogWrite(led, force);   // de plus en plus doux
+    delay(30);
+  }
+}`,hint:'analogWrite va de 0 (éteint) à une valeur maximale un peu bizarre, plus grande que 100 et plus petite que 1000.',
+ ex:[['analogWrite(broche, force)','Règle la force de 0 (éteint) à 255 (à fond).'],['force += 5','Ajoute 5 à chaque tour. Et force -= 5 enlève 5.'],['<= et >=','Plus petit ou égal, plus grand ou égal.']],
+ see:'La LED s’éclaire en douceur pendant environ 1,5 seconde, puis s’éteint en douceur.',
+ trouble:[['Elle clignote sans douceur','Utilise bien une broche ~ comme D5.'],['Elle reste éteinte','Vérifie le sens de la LED et la résistance.']],
+ quiz:[['Quel signe montre une broche PWM ?',['~','#','@'],'Le petit tilde ~ est imprimé à côté du numéro.'],['analogWrite(led, 0) fait quoi ?',['Éteint la LED','Allume à fond','Allume à moitié'],'0 = éteint, 255 = à fond.']],
+ defi:'Remplace delay(30) par delay(8) : Ohm vient de courir un sprint !'},
+{w:1,id:7,t:'Le duel des buzzers',sim:'duel',story:'C’est l’heure du quiz en famille ! Trois joueurs, trois boutons : le premier qui appuie allume sa couleur.',
+ learn:'écrire ta propre fonction',
+ know:'Une fonction est un petit programme à qui tu donnes un nom. Tu peux l’appeler autant de fois que tu veux.',
+ long:'C’est un grand montage. Fais une pause entre chaque bouton !',
+ b:[...rails,['w','-b30','-t30'],
+  ['btn',2],['w','+b2','A2'],['w','D5','J4'],['r','10k','H4','-t4'],
+  ['btn',7],['w','+b7','A7'],['w','D4','J9'],['r','10k','H9','-t9'],
+  ['btn',12],['w','+b12','A12'],['w','D3','J14'],['r','10k','H14','-t14'],
+  ['btn',17],['w','+b17','A17'],['w','D2','J19'],['r','10k','H19','-t19'],
+  ...ledAt('red',22,'D8'),...ledAt('yellow',25,'D7'),...ledAt('green',28,'D6')],
+ roles:'Bouton 1 : rouge. Bouton 2 : jaune. Bouton 3 : vert. Bouton 4 (à droite) : nouvelle partie.',
+ code:R`int ledRouge = 8, ledJaune = 7, ledVerte = 6;
+int boutonRouge = 5, boutonJaune = 4, boutonVert = 3;
+int nouvellePartie = 2;
+
+void setup() {
+  for (int i = 6; i <= 8; i++) pinMode(i, OUTPUT);
+  for (int i = 2; i <= 5; i++) pinMode(i, INPUT);
+}
+
+// Allume une LED jusqu'à la nouvelle partie
+void gagnant(int led) {
+  digitalWrite(led, HIGH);
+  while (digitalRead(nouvellePartie) == ⟦LOW|HIGH⟧) {
+    // on attend sans rien faire
+  }
+  digitalWrite(led, LOW);
+}
+
+void loop() {
+  if (digitalRead(boutonRouge) == HIGH) gagnant(ledRouge);
+  if (digitalRead(boutonJaune) == HIGH) gagnant(ledJaune);
+  if (digitalRead(boutonVert)  == HIGH) gagnant(ledVerte);
+}`,hint:'On attend tant que le bouton « nouvelle partie » n’est PAS appuyé.',
+ ex:[['void gagnant(int led)','Notre fonction. Entre parenthèses, on lui dit quelle LED allumer.'],['while (…)','Tant que c’est vrai, on reste ici. Les autres boutons ne comptent plus : le premier a gagné !']],
+ see:'Le premier bouton appuyé allume sa LED, et elle reste allumée. Le bouton « nouvelle partie » éteint tout.',
+ trouble:[['Un bouton ne répond pas','Il lui faut le 5 V d’un côté, et de l’autre sa broche ET sa résistance de 10 kΩ.'],['Une LED ne s’allume pas','Rouge sur D8, jaune sur D7, vert sur D6.']],
+ quiz:[['Que fait « while » ?',['Répète tant que la condition est vraie','Attend une seconde','Éteint la carte'],'while = tant que.'],['Pourquoi créer une fonction ?',['Pour ne pas réécrire trois fois la même chose','Pour aller sur Internet','C’est obligatoire pour les LED'],'On l’écrit une fois, on l’appelle trois fois.']],
+ defi:'Organise un vrai quiz avec ta famille ou tes amis. Qui a les doigts les plus rapides ?'},
+
+/* ---------- SONS ET CAPTEURS ---------- */
+{w:2,id:8,t:'Le bip du réveil',sim:'buzz',story:'Ohm retrouve sa voix ! Pour l’instant, il ne sait dire qu’une chose : « BIIIP ».',
+ learn:'faire sonner un buzzer actif',
+ know:'Le buzzer actif contient déjà un petit circuit qui fabrique le son. On lui donne du courant, il sonne. Il a un sens : patte longue vers la broche.',
+ b:[...gnd,['buz','Buzzer actif','D10','D13'],['w','D5','A10'],['w','A13','-b13']],
+ code:R`int buzzer = 5;
+
+void setup() {
+  pinMode(buzzer, ⟦OUTPUT|INPUT⟧);
+}
+
+void loop() {
+  digitalWrite(buzzer, HIGH);   // biiiip !
+}`,hint:'La carte envoie du courant vers le buzzer : c’est une sortie.',
+ ex:[['digitalWrite(buzzer, HIGH)','Le même ordre que pour allumer une LED !']],
+ see:'Le buzzer sonne sans arrêt, et assez fort. Pour l’arrêter, débranche l’USB. N’approche pas ton oreille.',
+ trouble:[['Aucun son','Retourne le buzzer : patte longue (+) du côté de D5.'],['Le son est très faible','Tu as peut-être pris le buzzer passif. L’actif est souvent fermé dessous, le passif montre son petit circuit vert.']],
+ quiz:[['Le buzzer actif fabrique-t-il le son tout seul ?',['Oui, dès qu’il a du courant','Non, il lui faut de la musique','Seulement la nuit'],'Son circuit interne s’occupe de tout.'],['Comment arrêter le bip dans le programme ?',['digitalWrite(buzzer, LOW)','delay(0)','pinMode(5)'],'LOW coupe le courant, donc le son.']],
+ defi:'Ajoute des delay et des LOW pour faire « bip bip bip » comme un vrai réveil.'},
+{w:2,id:9,t:'La première note',sim:'tone',story:'Un bip, c’est bien. Une vraie note, c’est mieux ! Ohm prend sa première leçon de musique.',
+ learn:'choisir la hauteur d’un son',
+ know:'Le buzzer passif est comme un mini haut-parleur. C’est toi qui choisis la note, avec une fréquence en hertz (Hz) : plus le nombre est grand, plus le son est aigu.',
+ b:[...gnd,['buz','Buzzer passif','D10','D13'],['r','220','B6','B10'],['w','D5','A6'],['w','A13','-b13']],
+ code:R`#define BUZZER 5
+
+void setup() {
+  tone(BUZZER, 400, ⟦2000|2|400⟧);   // 400 Hz pendant 2 secondes
+}
+
+void loop() {
+  // vide : la note est jouée une seule fois
+}`,hint:'Le temps se compte en millièmes de seconde.',
+ ex:[['tone(broche, note, durée)','Joue une note pendant un certain temps.'],['#define','Donne un surnom : partout où l’on écrit BUZZER, la carte lit 5.']],
+ see:'Une note de 2 secondes, puis le silence. Pour la réentendre, appuie sur le bouton RESET de la carte.',
+ trouble:[['Aucun son','Vérifie que tu as pris le buzzer passif. S’il a un signe +, il va du côté de la résistance.'],['Le son est faible','C’est normal avec la résistance. Essaie 2000 Hz à la place de 400 : ce buzzer y est plus fort.']],
+ quiz:[['Quelle note est la plus aiguë ?',['2000 Hz','400 Hz','100 Hz'],'Plus de hertz = plus aigu.'],['Pourquoi n’entend-on la note qu’une fois ?',['Elle est dans setup()','Le buzzer est fatigué','La pile est vide'],'setup() ne se lance qu’au démarrage.']],
+ defi:'Joue do-ré-mi : 262, 294, puis 330 Hz. Mets un delay entre chaque note.'},
+{w:2,id:10,t:'La LED caméléon',sim:'rgb',story:'Ohm veut montrer ses émotions : rouge de colère, bleu de tristesse, jaune de joie…',
+ learn:'mélanger les couleurs de la lumière',
+ know:'Une LED RGB cache trois LED : rouge, verte et bleue. En dosant chacune de 0 à 255, tu obtiens presque toutes les couleurs.',
+ b:[...gnd,['rgb',10],['w','A11','-b11'],['r','220','E10','F10'],['r','220','E12','F12'],['r','220','E13','F13'],['w','D11','J10'],['w','D10','J12'],['w','D9','J13']],
+ code:R`int rouge = 11, vert = 10, bleu = 9;
+
+void setup() {
+  pinMode(rouge, OUTPUT);
+  pinMode(vert, OUTPUT);
+  pinMode(bleu, OUTPUT);
+}
+
+void couleur(int r, int v, int b) {
+  analogWrite(rouge, r);
+  analogWrite(vert, v);
+  analogWrite(bleu, b);
+}
+
+void loop() {
+  couleur(255, 0, 0);    delay(1000);  // rouge
+  couleur(0, 255, 0);    delay(1000);  // vert
+  couleur(0, 0, 255);    delay(1000);  // bleu
+  couleur(255, 255, ⟦0|255⟧);  delay(1000);  // jaune
+  couleur(80, 0, 80);    delay(1000);  // violet
+  couleur(0, 255, 255);  delay(1000);  // turquoise
+}`,hint:'Avec de la lumière, rouge + vert = jaune. Le bleu doit donc rester éteint.',
+ ex:[['couleur(r, v, b)','Notre fonction règle les trois LED d’un coup.'],['255, 255, 0','Rouge à fond, vert à fond, pas de bleu : jaune !']],
+ see:'Une nouvelle couleur chaque seconde : rouge, vert, bleu, jaune, violet, turquoise.',
+ trouble:[['Rien ne s’allume','La patte la plus longue doit aller au rail −.'],['Les couleurs sont fausses','Côté plat face à toi, les pattes sont : rouge, commune (la longue), verte, bleue.']],
+ quiz:[['Avec de la lumière, rouge + vert donnent…',['Jaune','Marron','Violet'],'La lumière ne se mélange pas comme la peinture !'],['Que donne couleur(255, 255, 255) ?',['Du blanc','Du noir','Du rouge'],'Les trois lumières ensemble donnent du blanc.']],
+ defi:'Invente la couleur de l’humeur d’Ohm aujourd’hui, avec tes propres nombres.'},
+{w:2,id:11,t:'L’instrument de lumière',sim:'ldr',story:'Ohm invente un instrument qu’on joue sans le toucher : il suffit de bouger la main au-dessus !',
+ learn:'transformer une mesure en son',
+ know:'Une photorésistance réagit à la lumière : plus il y a de lumière, plus elle laisse passer le courant. Elle n’a pas de sens.',
+ b:[...rails,['two','Photorésistance','D20','D22'],['w','+b20','A20'],['w','A0','A22'],['r','10k','B22','-b22'],['buz','Buzzer passif','D10','D13'],['r','220','B6','B10'],['w','D11','A6'],['w','A13','-b13']],
+ code:R`int hautParleur = 11;
+int capteur = ⟦A0|D11|5V⟧;
+
+void setup() {
+}
+
+void loop() {
+  int lumiere = analogRead(capteur);
+  int note = 200 + lumiere / 4;    // de 200 à 455 Hz environ
+  tone(hautParleur, note);
+}`,hint:'Regarde ton montage : quelle broche mesure la lumière ?',
+ ex:[['lumiere / 4','Le signe / veut dire « divisé par ».'],['200 + …','La note la plus grave sera 200 Hz.']],
+ see:'Le son devient aigu en pleine lumière, et grave quand tu fais de l’ombre avec ta main.',
+ trouble:[['La note ne change pas','Vérifie la résistance de 10 kΩ entre A0 et le rail −.'],['Aucun son','Le buzzer passif doit être relié à D11 et au rail −.']],
+ quiz:[['Dans le noir, la note devient…',['Plus grave','Plus aiguë','Plus rouge'],'Moins de lumière = petit nombre = note grave.'],['Une photorésistance a-t-elle un sens ?',['Non','Oui, comme une LED'],'Ses deux pattes sont pareilles.']],
+ defi:'Joue la musique d’un film d’extraterrestres avec tes deux mains.'},
+{w:2,id:12,t:'Le détecteur d’équilibre',sim:'tilt',story:'Oups, Ohm tombe tout le temps ! Donne-lui le sens de l’équilibre.',
+ learn:'détecter un mouvement',
+ know:'Dans le capteur d’inclinaison, une bille de métal roule. Quand on le penche, elle touche deux contacts et laisse passer le courant.',
+ b:[...rails,['two','Capteur d’inclinaison','D20','D21'],['w','+b20','A20'],['w','A0','A21'],['r','10k','B21','-b21'],...ledAt('red',10,'D11')],
+ code:R`int led = 11;
+
+void setup() {
+  pinMode(led, OUTPUT);
+}
+
+void loop() {
+  int mesure = analogRead(A0);
+
+  if (mesure ⟦<|>⟧ 512) {        // capteur debout
+    digitalWrite(led, HIGH);
+  } else {                     // capteur penché
+    digitalWrite(led, LOW);
+  }
+}`,hint:'Debout, la bille ne touche rien : la mesure est proche de 0.',
+ ex:[['512','La moitié de 1023 : une bonne frontière entre « rien » et « courant ».'],['<','Plus petit que.']],
+ see:'Capteur debout : la LED est allumée. Capteur penché : elle s’éteint. Secoue-le doucement : elle clignote !',
+ trouble:[['La LED ne s’allume jamais','Vérifie la résistance de 10 kΩ entre A0 et le rail −.'],['Elle reste toujours allumée','Tapote le capteur : la bille est peut-être coincée. Vérifie aussi le fil A0.']],
+ quiz:[['Qu’y a-t-il dans le capteur ?',['Une bille de métal','De l’eau','Un aimant'],'En roulant, elle ferme le circuit.'],['Pourquoi comparer à 512 ?',['C’est la moitié du maximum','C’est le numéro du capteur','C’est la température'],'Au-dessus : du courant passe. Au-dessous : presque rien.']],
+ defi:'Fabrique une alarme : remplace la LED par le buzzer actif et cache-la dans une boîte à secrets.'},
+
+/* ---------- CHIFFRES ---------- */
+{w:3,id:13,t:'La puce aux huit lumières',sim:'shift',story:'Ohm n’a presque plus de broches libres… Une puce magique va commander huit LED avec seulement trois fils !',
+ learn:'utiliser un registre à décalage',
+ know:'La puce 74HC595 reçoit huit ordres à la queue leu leu, comme des wagons. Quand le train est complet, elle montre les huit wagons d’un coup.',
+ long:'C’est le montage le plus long du jeu. Prends ton temps et fais-toi aider si tu veux.',
+ N:46,
+ b:[...rails,['w','-b20','-t20'],['w','+b19','+t19'],['chip',10],
+  ['w','H10','+t10'],['w','H13','-t13'],['w','H16','+t16'],['w','A17','-b17'],
+  ['w','D4','J12'],['w','D5','J14'],['w','D6','J15'],
+  ['led','red','D22','D23'],['r','330','B23','-b23'],['w','J11','E22'],
+  ...[1,2,3,4,5,6,7].flatMap((i)=>{const c=22+3*i;return [['led',['red','yellow','green'][i%3],'D'+c,'D'+(c+1)],['r','330','B'+(c+1),'-b'+(c+1)],['w','A'+(9+i),'A'+c]];})],
+ code:R`int donnee  = 4;    // les wagons
+int verrou  = 5;    // montre le résultat
+int horloge = 6;    // le rythme
+byte leds = 0;      // huit petites cases : 00000000
+
+void setup() {
+  pinMode(donnee, OUTPUT);
+  pinMode(verrou, OUTPUT);
+  pinMode(horloge, OUTPUT);
+}
+
+void envoyer() {
+  digitalWrite(verrou, LOW);
+  shiftOut(donnee, horloge, MSBFIRST, leds);
+  digitalWrite(verrou, HIGH);
+}
+
+void loop() {
+  leds = 0;                       // tout éteint
+  envoyer();
+  delay(500);
+  for (int i = 0; i < ⟦8|3|16⟧; i++) {   // une LED de plus à chaque tour
+    bitSet(leds, i);
+    envoyer();
+    delay(500);
+  }
+}`,hint:'Combien de LED y a-t-il ?',
+ ex:[['byte','Un nombre fait de huit cases qui valent 0 ou 1. Une case par LED !'],['bitSet(leds, i)','Met un 1 dans la case numéro i.'],['shiftOut(…)','Envoie les huit cases, une par une.']],
+ see:'Les LED s’allument une par une de gauche à droite et restent allumées. Puis tout s’éteint et ça recommence.',
+ trouble:[['Aucune LED ne s’allume','Vérifie le sens de la puce : l’encoche est à gauche. Puis l’alimentation : broches 16 et 10 au +, broches 8 et 13 au −.'],['L’ordre est mélangé','Compare les fils entre la puce et les LED avec le schéma.'],['La puce est chaude','Débranche tout de suite : elle est sans doute à l’envers.']],
+ quiz:[['Combien de broches de la carte faut-il ?',['3','8','16'],'Trois fils pour huit LED : voilà la magie.'],['Combien de cases dans un byte ?',['8','2','10'],'Un octet = huit bits.']],
+ defi:'Peux-tu faire courir une seule lumière ? Indice : remets leds = 0 dans la boucle, avant bitSet.'},
+{w:3,id:14,t:'Le compteur de 0 à 9',sim:'seg1',story:'Ohm apprend à compter ! Son ventre affiche son premier chiffre.',
+ learn:'dessiner des chiffres avec 7 segments',
+ know:'Un chiffre est dessiné avec sept bâtonnets lumineux, nommés de A à G. Le 1 utilise B et C. Le 8 les utilise tous.',
+ b:[...gnd,['seg1',10],['w','A12','-b12'],
+  ['r','220','C10','C4'],['w','D5','A4'],['r','220','B11','B6'],['w','D4','A6'],['r','220','C13','C18'],['w','D3','A18'],
+  ['r','220','J10','J4'],['w','D6','G4'],['r','220','I11','I6'],['w','D7','G6'],['r','220','J13','J18'],['w','D8','G18'],['r','220','I14','I20'],['w','D9','G20']],
+ code:R`// Pour chaque chiffre : segments C, D, E, G, F, A, B (broches 3 à 9)
+byte dessin[10][7] = {
+  {1,1,1,0,1,1,1},  // 0
+  {1,0,0,0,0,0,1},  // 1
+  {0,1,1,1,0,1,1},  // 2
+  {1,1,0,1,0,1,1},  // 3
+  {1,0,0,1,1,0,1},  // 4
+  {1,1,0,1,1,1,0},  // 5
+  {1,1,1,1,1,1,0},  // 6
+  {1,0,0,0,0,1,1},  // 7
+  {1,1,1,1,1,1,⟦1|0⟧},  // 8
+  {1,1,0,1,1,1,1}   // 9
+};
+
+void setup() {
+  for (int i = 3; i <= 9; i++) pinMode(i, OUTPUT);
+}
+
+void afficher(int chiffre) {
+  for (int i = 0; i < 7; i++) {
+    digitalWrite(i + 3, dessin[chiffre][i]);
+  }
+}
+
+void loop() {
+  for (int n = 0; n <= 9; n++) {
+    afficher(n);
+    delay(400);
+  }
+}`,hint:'Pour le 8, tous les bâtonnets sont allumés.',
+ ex:[['dessin[10][7]','Un tableau, comme une grille : 10 lignes (les chiffres) et 7 colonnes (les bâtonnets).'],['1 ou 0','Allumé ou éteint.']],
+ see:'Les chiffres de 0 à 9 défilent, un peu plus de deux par seconde.',
+ trouble:[['Le chiffre est bizarre','Un bâtonnet est mal branché. Vérifie : C→D3, D→D4, E→D5, G→D6, F→D7, A→D8, B→D9.'],['Rien ne s’allume','La patte du milieu (COM) doit aller au rail −. Et le point doit être en bas à droite.']],
+ quiz:[['Quels bâtonnets dessinent le 1 ?',['B et C','A et D','Tous'],'Les deux bâtonnets de droite.'],['Que range-t-on dans un tableau ?',['Plusieurs valeurs','Une seule lettre','Des fils'],'C’est une boîte à plusieurs cases.']],
+ defi:'Fais un compte à rebours de 9 à 0. Décollage !'},
+{w:3,id:15,t:'Le chronomètre géant',sim:'seg4',story:'Ohm se prépare pour les Jeux robotiques. Il lui faut un vrai chronomètre à quatre chiffres.',
+ learn:'tromper l’œil avec la vitesse',
+ know:'Les quatre chiffres partagent les mêmes fils. La carte les allume un par un, si vite que ton œil les voit tous ensemble. Ici, c’est le monde à l’envers : LOW allume un bâtonnet.',
+ long:'Beaucoup de fils ! Coche chaque étape, tu ne te perdras pas.',
+ b:[['seg4',14],
+  ['r','330','D14','D8'],['w','D7','A8'],['r','330','C15','C10'],['w','D6','A10'],['r','330','C17','C22'],['w','D4','A22'],['r','330','D18','D24'],['w','D3','A24'],['w','D2','A19'],
+  ['w','D8','J14'],['r','330','H15','H9'],['w','D9','J9'],['r','330','I16','I11'],['w','D10','J11'],['w','D11','J17'],['w','D12','J18'],['r','330','H19','H25'],['w','D13','J25']],
+ code:R`int segments[7] = {9, 13, 4, 6, 7, 10, 3};   // A B C D E F G
+int positions[4] = {8, 11, 12, 2};           // de gauche à droite
+
+byte dessin[10][7] = {   // A B C D E F G
+  {1,1,1,1,1,1,0}, {0,1,1,0,0,0,0}, {1,1,0,1,1,0,1}, {1,1,1,1,0,0,1},
+  {0,1,1,0,0,1,1}, {1,0,1,1,0,1,1}, {1,0,1,1,1,1,1}, {1,1,1,0,0,0,0},
+  {1,1,1,1,1,1,1}, {1,1,1,1,0,1,1}
+};
+
+void setup() {
+  for (int i = 0; i < 7; i++) {
+    pinMode(segments[i], OUTPUT);
+    digitalWrite(segments[i], HIGH);         // HIGH = éteint
+  }
+  for (int i = 0; i < 4; i++) pinMode(positions[i], OUTPUT);
+}
+
+void montrer(int place, int chiffre) {
+  for (int s = 0; s < 7; s++) {
+    digitalWrite(segments[s], dessin[chiffre][s] ? ⟦LOW|HIGH⟧ : HIGH);
+  }
+  digitalWrite(positions[place], HIGH);      // allume cette place
+  delay(3);
+  digitalWrite(positions[place], LOW);
+}
+
+void loop() {
+  int n = (millis() / 100) % 10000;          // dixièmes de seconde
+  montrer(0, n / 1000);
+  montrer(1, n / 100 % 10);
+  montrer(2, n / 10 % 10);
+  montrer(3, n % 10);
+}`,hint:'Relis « À savoir » : sur cet afficheur, c’est le monde à l’envers.',
+ ex:[['millis()','Le temps écoulé depuis le démarrage, en millièmes de seconde.'],['n % 10','Le reste de la division par 10 : c’est le dernier chiffre du nombre.'],['delay(3)','Chaque chiffre ne brille que 3 millièmes de seconde, à tour de rôle.']],
+ see:'Le nombre augmente dix fois par seconde. Les quatre chiffres semblent allumés en même temps.',
+ trouble:[['Des bâtonnets manquent','Vérifie la résistance et la broche de chaque segment.'],['Tout est mélangé','L’afficheur est peut-être à l’envers : les points sont en bas.'],['Ça scintille','Remplace delay(3) par delay(2).']],
+ quiz:[['Pourquoi voit-on les 4 chiffres ensemble ?',['Ils s’allument très vite à tour de rôle','Il y a 4 cartes','C’est un miroir'],'C’est la persistance de ta vision, comme au cinéma.'],['27 % 10, ça donne ?',['7','2','2,7'],'Le reste de 27 divisé par 10, c’est 7.']],
+ defi:'Remplace 100 par 1000 dans millis() / 100 : ton chronomètre compte maintenant les secondes.'},
+
+/* ---------- MOTEURS ---------- */
+{w:4,id:16,t:'Le bras qui salue',sim:'sweep',story:'Ohm veut dire bonjour. Donne vie à son bras avec un servomoteur !',
+ learn:'commander un angle précis',
+ know:'Un servomoteur sait se placer à l’angle que tu demandes, entre 0 et 180 degrés. Son fil orange reçoit les ordres.',
+ b:[['off','Servomoteur SG90',['marron','rouge','orange']],['w','GND','M:marron'],['w','5V','M:rouge'],['w','D9','M:orange']],
+ code:R`#include <Servo.h>
+
+Servo bras;                    // notre moteur s'appelle bras
+
+void setup() {
+  bras.attach(⟦9|13|A0⟧);              // le fil orange est sur D9
+}
+
+void loop() {
+  for (int angle = 30; angle <= 150; angle++) {
+    bras.write(angle);         // va à cet angle
+    delay(15);
+  }
+  for (int angle = 150; angle >= 30; angle--) {
+    bras.write(angle);
+    delay(15);
+  }
+}`,hint:'Le commentaire de la ligne te donne la réponse.',
+ ex:[['#include <Servo.h>','Ajoute une bibliothèque : du code déjà écrit par d’autres.'],['bras.write(angle)','Demande au moteur d’aller à cet angle.']],
+ see:'Le bras balaie doucement de 30° à 150°, puis revient.',
+ trouble:[['« Servo.h: No such file »','Ouvre le gestionnaire de bibliothèques, cherche « Servo » par Arduino et installe-la.'],['Le bras ne bouge pas','Orange sur D9, rouge sur 5V, marron sur GND.'],['Il tremble ou la carte redémarre','Enlève ce qui gêne le bras. Ne le force jamais avec les doigts.']],
+ quiz:[['Quel fil reçoit les ordres ?',['L’orange','Le rouge','Le marron'],'Rouge = +, marron = −, orange = signal.'],['Que contient une bibliothèque ?',['Du code déjà prêt','Des livres en papier','Des piles'],'On gagne du temps en réutilisant le travail des autres.']],
+ defi:'Colle une petite main en papier sur le bras et fais-lui dire bonjour.'},
+{w:4,id:17,t:'Le bras télécommandé',sim:'knob',story:'Prends les commandes ! Quand tu tournes le bouton, le bras d’Ohm t’imite.',
+ learn:'relier un capteur à un moteur',
+ know:'Tu combines deux pouvoirs que tu connais déjà : lire un potentiomètre (mission 4) et placer un servomoteur (mission 16).',
+ b:[...rails,...pot(20,'A0'),['off','Servomoteur SG90',['marron','rouge','orange']],['w','-b28','M:marron'],['w','+b28','M:rouge'],['w','D9','M:orange']],
+ code:R`#include <Servo.h>
+
+Servo bras;
+
+void setup() {
+  bras.attach(9);
+}
+
+void loop() {
+  int mesure = analogRead(A0);                // de 0 à 1023
+  int angle = map(mesure, 0, 1023, 0, ⟦180|360|1023⟧);   // de 0 à 180 degrés
+  bras.write(angle);
+  delay(15);
+}`,hint:'Quel est le plus grand angle d’un servomoteur ?',
+ ex:[['map(mesure, 0, 1023, 0, 180)','Transforme la position du bouton en angle.']],
+ see:'Le bras suit ta main : tu tournes, il tourne.',
+ trouble:[['Le bras ne suit pas','La patte du milieu du potentiomètre va sur A0.'],['Il grogne au bout','Remplace 0, 180 par 20, 160 : tous les moteurs n’arrivent pas jusqu’au bout.']],
+ quiz:[['Bouton au milieu (512) : quel angle environ ?',['90°','180°','10°'],'La moitié de 180, c’est 90.'],['Qui donne l’ordre au moteur ?',['La carte, avec ta mesure','Le potentiomètre tout seul','L’écran'],'La carte lit, calcule, puis commande.']],
+ defi:'Fabrique une aiguille en carton et transforme ton montage en cadran.'},
+{w:4,id:18,t:'Un pas après l’autre',sim:'step',story:'Ohm réapprend à marcher. Un pas… puis un autre… Doucement !',
+ learn:'compter les pas d’un moteur',
+ know:'Le moteur pas à pas avance par tout petits pas, très précis. Il lui faut environ 2048 pas pour faire un tour. La carte verte ULN2003 lui donne assez de force : ne le branche jamais directement sur la carte Uno.',
+ b:[['off','Carte ULN2003 + moteur',['IN1','IN2','IN3','IN4','−','+']],['w','D5','M:IN1'],['w','D4','M:IN2'],['w','D3','M:IN3'],['w','D2','M:IN4'],['w','GND','M:−'],['w','5V','M:+']],
+ extra:'Branche la fiche blanche du moteur dans la prise blanche de la carte verte. Elle n’entre que dans un sens.',
+ code:R`#include <Stepper.h>
+
+const int pasParTour = 2048;
+Stepper moteur(pasParTour, 5, 3, 4, 2);   // cet ordre est important
+int compteur = 0;
+
+void setup() {
+  Serial.begin(9600);
+  moteur.setSpeed(10);          // 10 tours par minute
+}
+
+void loop() {
+  moteur.step(⟦64|0|2048⟧);              // 64 petits pas
+  compteur++;
+  Serial.print("Avance numero ");
+  Serial.println(compteur);
+  delay(500);
+}`,hint:'Le commentaire te dit combien de petits pas on veut.',
+ ex:[['moteur.step(64)','Avance de 64 petits pas. 64 × 32 = 2048 : un tour complet en 32 avances.'],['compteur++','Compte une avance de plus.']],
+ see:'Le moteur avance d’un petit cran, attend une demi-seconde, et recommence. Les avances sont comptées dans le moniteur série.',
+ trouble:[['Il vibre sans tourner','Deux fils sont croisés : IN1→D5, IN2→D4, IN3→D3, IN4→D2. Si ça continue, essaie l’ordre 2, 3, 4, 5 dans la ligne Stepper.'],['Rien ne bouge','Vérifie la fiche blanche, le + et le −.'],['La carte redémarre','Laisse reposer le moteur un moment et vérifie que rien ne le bloque.']],
+ quiz:[['À quoi sert la carte verte ?',['Donner assez de force au moteur','Faire joli','Mesurer la température'],'Les broches de la carte Uno sont trop faibles pour un moteur.'],['64 pas à chaque fois : combien d’avances pour 2048 pas ?',['32','64','10'],'2048 ÷ 64 = 32.']],
+ defi:'Colle un repère en papier sur l’axe et vérifie : fait-il un tour en 32 avances ?'},
+{w:4,id:19,t:'L’accélérateur',sim:'speed',story:'Ohm sait marcher. Maintenant, il veut courir ! Fabrique son accélérateur.',
+ learn:'régler la vitesse d’un moteur',
+ know:'La carte lit le bouton et choisit la vitesse. Tout en bas, le moteur s’arrête.',
+ b:[...rails,...pot(20,'A0'),['off','Carte ULN2003 + moteur',['IN1','IN2','IN3','IN4','−','+']],['w','D5','M:IN1'],['w','D4','M:IN2'],['w','D3','M:IN3'],['w','D2','M:IN4'],['w','-b27','M:−'],['w','+b28','M:+']],
+ extra:'Branche la fiche blanche du moteur dans la carte verte.',
+ code:R`#include <Stepper.h>
+
+const int pasParTour = 2048;
+Stepper moteur(pasParTour, 5, 3, 4, 2);
+
+void setup() {
+}
+
+void loop() {
+  int mesure = analogRead(A0);
+  int vitesse = map(mesure, 0, 1023, 0, 10);   // de 0 à 10 tours par minute
+
+  if (vitesse ⟦>|<⟧ 0) {
+    moteur.setSpeed(vitesse);
+    moteur.step(20);
+  }
+}`,hint:'On tourne seulement si la vitesse est plus grande que zéro.',
+ ex:[['setSpeed(vitesse)','Règle la vitesse, en tours par minute.'],['if (vitesse > 0)','Si la vitesse est 0, on ne fait rien : le moteur s’arrête.']],
+ see:'Tourne le bouton : le moteur va plus vite, plus lentement, ou s’arrête. À petite vitesse, il réagit avec un peu de retard.',
+ trouble:[['Le bouton ne change rien','Vérifie la patte du milieu sur A0.'],['Le moteur bloque à grande vitesse','Remplace 10 par 8 dans map(), et laisse-le reposer s’il chauffe.']],
+ quiz:[['Que se passe-t-il si la vitesse vaut 0 ?',['Le moteur ne bouge pas','Il recule','Il explose'],'Le « if » saute les ordres du moteur.'],['Dans quelle unité est setSpeed ?',['Tours par minute','Kilomètres par heure','Secondes'],'C’est le nombre de tours en une minute.']],
+ defi:'Pose un petit disque de papier colorié sur l’axe. Que deviennent les couleurs quand il tourne ?'},
+
+/* ---------- EXPLORATION ---------- */
+{w:5,id:20,t:'Les oreilles de chauve-souris',sim:'sonar',story:'Dans le noir, Ohm se cogne partout. Donne-lui le super-pouvoir des chauves-souris !',
+ learn:'mesurer une distance avec le son',
+ know:'Le capteur envoie un cri trop aigu pour tes oreilles, puis il attend l’écho. Plus l’écho met de temps à revenir, plus l’objet est loin. Il mesure de 2 cm à 4 m.',
+ b:[['on','Capteur HC-SR04',10,['Vcc','Trig','Echo','Gnd']],['w','5V','G10'],['w','D2','G11'],['w','D3','G12'],['w','GND','G13']],
+ code:R`const int cri = 2;       // Trig
+const int echo = 3;      // Echo
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(cri, OUTPUT);
+  pinMode(echo, INPUT);
+}
+
+void loop() {
+  digitalWrite(cri, LOW);
+  delayMicroseconds(2);
+  digitalWrite(cri, HIGH);      // un cri très court
+  delayMicroseconds(10);
+  digitalWrite(cri, LOW);
+
+  float cm = pulseIn(⟦echo|cri⟧, HIGH) / 58.0;
+  Serial.print("Distance : ");
+  Serial.print(cm);
+  Serial.println(" cm");
+  delay(1000);
+}`,hint:'On mesure le temps que met… le son qui revient.',
+ ex:[['pulseIn(echo, HIGH)','Chronomètre le retour de l’écho, en millionièmes de seconde.'],['/ 58.0','Le son fait 1 cm aller-retour en 58 millionièmes de seconde environ.'],['float','Un nombre à virgule.']],
+ see:'Une distance s’affiche chaque seconde. Approche ta main : le nombre diminue.',
+ trouble:[['Le nombre ne change pas','Trig sur D2, Echo sur D3, et moniteur série à 9600.'],['Les mesures sautent','Pose le capteur bien droit et vise un objet plat. Les choses molles, comme un pull, avalent l’écho.']],
+ quiz:[['Quel animal utilise ce super-pouvoir ?',['La chauve-souris','Le chat','La tortue'],'On appelle cela l’écholocation.'],['L’écho revient très vite : l’objet est…',['Tout près','Très loin','Invisible'],'Peu de temps = petite distance.']],
+ defi:'Mesure ton bureau avec Ohm, puis avec une règle. Qui est le plus précis ?'},
+{w:5,id:21,t:'La lumière invisible',sim:'ir',story:'Des messages secrets traversent ta chambre : ceux des télécommandes. Ohm va les attraper !',
+ learn:'recevoir les ordres d’une télécommande',
+ know:'Une télécommande envoie de la lumière infrarouge, invisible pour nos yeux. Chaque touche a son propre code.',
+ b:[['on','Récepteur infrarouge',10,['OUT','GND','VCC']],['w','D2','G10'],['w','GND','G11'],['w','5V','G12']],
+ extra:'La petite bosse du récepteur doit être face à toi. Si une languette en plastique dépasse de la télécommande, demande à l’adulte de la retirer.',
+ lib:'Installe la bibliothèque « IRremote » en version 2.8. Une version plus récente ne comprend pas ce programme.',
+ code:R`#include <IRremote.h>
+
+IRrecv recepteur(⟦2|9|A0⟧);          // le récepteur est sur D2
+decode_results message;
+
+void setup() {
+  Serial.begin(9600);
+  recepteur.enableIRIn();       // ouvre l'oeil infrarouge
+}
+
+void loop() {
+  if (recepteur.decode(&message)) {        // un message est arrivé ?
+    Serial.print("Code : ");
+    Serial.println(message.value, HEX);
+    recepteur.resume();                    // prêt pour le suivant
+  }
+  delay(600);
+}`,hint:'Regarde la broche choisie dans ton montage.',
+ ex:[['HEX','Écrit le nombre en hexadécimal : on compte avec 0 à 9, puis A à F.'],['resume()','Dit au récepteur : « Message lu, au suivant ! »']],
+ see:'Chaque touche affiche un code. Si tu restes appuyé, tu verras souvent FFFFFFFF : cela veut dire « encore la même touche ».',
+ trouble:[['Rien ne s’affiche','OUT va sur D2. Vise le récepteur à moins d’un mètre, loin du soleil. Demande à l’adulte de vérifier la pile.'],['Le programme est refusé','Tu as sûrement une version trop récente d’IRremote. Choisis 2.8 dans le gestionnaire de bibliothèques.'],['Mes codes sont différents de ceux d’un ami','Normal : chaque télécommande a ses propres codes.']],
+ quiz:[['La lumière infrarouge est…',['Invisible pour nous','Verte','Un son'],'Astuce : la caméra de certains téléphones arrive à la voir !'],['Après 9, que vient-il en hexadécimal ?',['A','10','Z'],'…8, 9, A, B, C, D, E, F.']],
+ defi:'Dresse la carte secrète de ta télécommande : note le code de cinq touches.'},
+{w:5,id:22,t:'La station météo',sim:'dht',story:'Fait-il assez chaud pour sortir ? Ohm devient présentateur météo.',
+ learn:'mesurer la température et l’humidité',
+ know:'Le capteur DHT11 mesure la chaleur et la quantité d’eau cachée dans l’air. Il est précis à 2 °C près et a besoin de 2 secondes entre deux mesures.',
+ b:[['on','Capteur DHT11',10,['S','+','−']],['w','D8','G10'],['w','5V','G11'],['w','GND','G12']],
+ extra:'Lis bien les lettres sur TON capteur (S, +, −) avant de brancher. À l’envers, il chauffe !',
+ lib:'Installe « DHT sensor library » d’Adafruit. Quand le logiciel propose d’installer aussi les autres bibliothèques, accepte.',
+ code:R`#include <DHT.h>
+
+DHT capteur(8, DHT11);
+
+void setup() {
+  Serial.begin(9600);
+  capteur.begin();
+}
+
+void loop() {
+  float temperature = capteur.⟦readTemperature|readHumidity⟧();
+  float humidite = capteur.readHumidity();
+
+  Serial.print("Temperature : ");
+  Serial.print(temperature);
+  Serial.print(" C   Humidite : ");
+  Serial.print(humidite);
+  Serial.println(" %");
+  delay(2000);               // le capteur a besoin de 2 secondes
+}`,hint:'« Temperature » se ressemble dans les deux langues.',
+ ex:[['capteur.begin()','Réveille le capteur.'],['humidite','100 % : l’air ne peut plus contenir d’eau. Dans une maison, c’est souvent entre 40 et 60 %.']],
+ see:'La température et l’humidité s’affichent toutes les 2 secondes. Souffle doucement : elles montent !',
+ trouble:[['Le capteur est chaud','Débranche tout de suite, puis vérifie + et −.'],['Je vois « nan »','Le capteur ne répond pas : le fil S doit aller sur D8.'],['« DHT.h: No such file »','La bibliothèque n’est pas installée.']],
+ quiz:[['Que se passe-t-il si tu souffles dessus ?',['L’humidité monte','Il s’éteint','L’humidité tombe à 0'],'Ton souffle est chaud et plein d’eau.'],['Pourquoi attendre 2 secondes ?',['Le capteur est lent','Pour économiser l’écran','Parce que c’est joli'],'Il lui faut ce temps pour une nouvelle mesure.']],
+ defi:'Compare la salle de bains, le frigo fermé et ta chambre. Fais un tableau !'},
+{w:5,id:23,t:'L’écran qui parle',sim:'lcd',story:'Fini les messages cachés dans l’ordinateur : Ohm va écrire sur son propre écran !',
+ learn:'afficher du texte',
+ know:'L’écran LCD1602 a 2 lignes de 16 lettres. Le potentiomètre règle le contraste, c’est-à-dire si les lettres sont bien noires.',
+ long:'Garde ce montage : il servira dans les deux missions suivantes !',
+ b:lcd,N:32,
+ code:R`#include <LiquidCrystal.h>
+
+LiquidCrystal ecran(12, 11, 5, 4, 3, 2);
+
+void setup() {
+  ecran.begin(16, 2);          // 16 lettres, 2 lignes
+  ecran.print("Bonjour !");
+  ecran.setCursor(0, ⟦1|2|16⟧);       // va sur la deuxieme ligne
+  ecran.print("Je suis Ohm");
+}
+
+void loop() {
+  ecran.noDisplay();           // cache le texte
+  delay(500);
+  ecran.display();             // montre le texte
+  delay(500);
+}`,hint:'La carte compte à partir de 0 : la première ligne est la ligne 0.',
+ ex:[['setCursor(colonne, ligne)','Place le curseur. On compte à partir de 0 !'],['print("…")','Écrit le texte entre guillemets. Évite les accents : l’écran ne les connaît pas.']],
+ see:'Le texte clignote toutes les demi-secondes. La lumière du fond reste allumée, c’est normal.',
+ trouble:[['Le fond est allumé, mais sans texte','Tourne le potentiomètre tout doucement jusqu’à voir les lettres.'],['Je vois des carrés noirs','Vérifie RS→D12, E→D11, D4→D5, D5→D4, D6→D3, D7→D2 et RW→−.']],
+ quiz:[['Combien de lettres sur une ligne ?',['16','2','32'],'16 lettres sur 2 lignes : LCD « 1602 ».'],['La première ligne porte le numéro…',['0','1','16'],'En informatique, on commence souvent à 0.']],
+ defi:'Écris ton prénom et ton emoji texte préféré, par exemple :-)'},
+{w:5,id:24,t:'Le gardien de l’eau',sim:'water',story:'La plante d’Ohm a soif ? Fabrique un gardien qui surveille l’eau.',
+ learn:'afficher la mesure d’un capteur',
+ know:'L’eau conduit un peu l’électricité. Plus les lignes brillantes du capteur sont mouillées, plus le nombre est grand. Ce n’est pas une mesure exacte en centimètres.',
+ safe:'Ne trempe QUE les lignes brillantes. Le haut du capteur, la carte et les fils doivent rester secs. Pose le verre loin de l’ordinateur et sèche le capteur après.',
+ N:32,b:[...lcd,['off','Capteur d’eau',['−','+','S']],['w','-b28','M:−'],['w','+b28','M:+'],['w','A0','M:S']],keep:19,
+ code:R`#include <LiquidCrystal.h>
+
+LiquidCrystal ecran(12, 11, 5, 4, 3, 2);
+
+void setup() {
+  ecran.begin(16, 2);
+}
+
+void loop() {
+  int mesure = analogRead(A0);
+
+  ecran.clear();                 // efface l'ecran
+  ecran.print("Mesure : ");
+  ecran.print(⟦mesure|"mesure"⟧);
+  ecran.setCursor(0, 1);
+  if (mesure > 220) {
+    ecran.print("De l'eau !");
+  } else {
+    ecran.print("C'est sec...");
+  }
+  delay(300);
+}`,hint:'Avec des guillemets, l’écran écrirait le mot au lieu du nombre.',
+ ex:[['clear()','Efface tout avant d’écrire à nouveau.'],['mesure > 220','Au-dessous de 220, on considère que c’est sec.']],
+ see:'Le nombre augmente quand tu plonges les lignes brillantes dans un verre d’eau.',
+ trouble:[['Toujours 0','Vérifie S→A0, + et −. Mouille un peu plus le capteur.'],['Les mesures deviennent bizarres','Sèche bien le capteur : l’eau finit par l’abîmer.'],['L’écran est vide','Règle le contraste avec le potentiomètre.']],
+ quiz:[['Quelle partie peut toucher l’eau ?',['Les lignes brillantes seulement','Tout le capteur','La carte Uno'],'L’électronique du haut doit rester sèche.'],['print("mesure") affiche…',['Le mot mesure','Le nombre mesuré','Rien'],'Entre guillemets, c’est du texte.']],
+ defi:'Change 220 pour que l’alerte arrive exactement quand le verre est à moitié plein.'},
+{w:5,id:25,t:'La manette de jeu',sim:'joy',story:'Ohm adore les jeux vidéo. Branche-lui un joystick, comme sur une vraie manette !',
+ learn:'lire deux axes et un bouton',
+ know:'Un joystick, c’est deux potentiomètres : un pour gauche-droite (X), un pour haut-bas (Y). Au repos, chacun donne environ 512. Et en appuyant dessus, on déclenche un bouton.',
+ N:32,b:[...lcd,['off','Joystick',['GND','+5V','VRX','VRY','SW']],['w','-b28','M:GND'],['w','+b28','M:+5V'],['w','A0','M:VRX'],['w','A1','M:VRY'],['w','D6','M:SW']],keep:19,
+ code:R`#include <LiquidCrystal.h>
+
+LiquidCrystal ecran(12, 11, 5, 4, 3, 2);
+
+void setup() {
+  ecran.begin(16, 2);
+  pinMode(6, INPUT_PULLUP);      // le bouton du joystick
+}
+
+void loop() {
+  int x = analogRead(A0);
+  int y = analogRead(⟦A1|A0|6⟧);
+
+  ecran.clear();
+  ecran.print("X=");
+  ecran.print(x);
+  ecran.setCursor(8, 0);
+  ecran.print("Y=");
+  ecran.print(y);
+  ecran.setCursor(0, 1);
+  if (digitalRead(6) == LOW) {   // LOW = on appuie
+    ecran.print("Bouton : OUI");
+  } else {
+    ecran.print("Bouton : NON");
+  }
+  delay(150);
+}`,hint:'A0 est déjà pris par X.',
+ ex:[['INPUT_PULLUP','La carte garde la broche à HIGH toute seule. Quand on appuie, elle passe à LOW.'],['setCursor(8, 0)','Écrit au milieu de la première ligne.']],
+ see:'X et Y changent quand tu bouges le joystick. Appuie dessus : « Bouton : OUI ».',
+ trouble:[['X ou Y ne bouge pas','VRX sur A0 et VRY sur A1.'],['Le bouton ne marche pas','SW doit aller sur D6.'],['L’écran scintille','C’est normal : on l’efface à chaque tour.']],
+ quiz:[['Au repos, X vaut environ…',['512','0','1023'],'Le milieu entre 0 et 1023.'],['Un joystick contient…',['Deux potentiomètres et un bouton','Un moteur','Un haut-parleur'],'Un pour chaque direction, plus le bouton.']],
+ defi:'Affiche « GAUCHE » ou « DROITE » selon la valeur de X.'},
+{w:5,id:26,t:'La main chaude',sim:'therm',story:'Ohm voudrait savoir si ta main est chaude. Un minuscule capteur va l’aider.',
+ learn:'observer une mesure qui change',
+ know:'La thermistance est une petite perle noire. Plus elle est chaude, plus elle laisse passer le courant. Elle n’a pas de sens.',
+ b:[...rails,['two','Thermistance','D20','D22'],['w','+b20','A20'],['w','A0','A22'],['r','10k','B22','-b22']],
+ code:R`void setup() {
+  Serial.begin(⟦9600|5|1023⟧);          // vitesse de la messagerie
+}
+
+void loop() {
+  int mesure = analogRead(A0);
+  Serial.print("Mesure : ");
+  Serial.println(mesure);
+  delay(200);
+}`,hint:'C’est la vitesse que tu règles aussi dans le moniteur série.',
+ ex:[['Serial.begin(9600)','Les deux côtés doivent parler à la même vitesse.'],['print et println','println va à la ligne après avoir écrit.']],
+ see:'Autour de 400 à 550 à température ambiante. Pince la perle entre tes doigts : le nombre monte. Lâche : il redescend. Ce ne sont pas des degrés !',
+ trouble:[['Le nombre ne change pas','Vérifie la résistance de 10 kΩ entre A0 et le rail −.'],['Toujours 0 ou 1023','A0 doit être dans la même colonne que la thermistance ET la résistance.']],
+ quiz:[['Quand la perle chauffe, la mesure…',['Monte','Descend','Devient rouge'],'Dans ce montage, plus de chaleur = plus de courant = plus grand nombre.'],['Le nombre affiché est-il en degrés ?',['Non, c’est une mesure brute','Oui, en °C'],'Il faudrait un calcul pour le transformer en degrés.']],
+ defi:'Concours de mains chaudes : qui fait monter le nombre le plus haut en 20 secondes ?'},
+
+/* ---------- LABO FINAL ---------- */
+{w:6,id:27,t:'Le ventilateur d’Ohm',sim:'motor',story:'Après tous ces efforts, Ohm a chaud ! Construis son ventilateur. Pas besoin de programme cette fois.',
+ learn:'faire tourner un moteur sans danger pour la carte',
+ know:'Ce petit moteur tourne dès qu’il a du courant. Si on échange ses deux fils, il tourne dans l’autre sens. Il accepte 6 V au maximum.',
+ safe:'Garde les doigts, les cheveux et les fils loin de l’hélice. On utilise le module d’alimentation, car ce moteur est trop gourmand pour la carte Uno. Demande à un adulte de vérifier avant d’allumer.',
+ b:[['psu'],['off','Moteur + hélice',['1','2']],['w','+b20','M:1'],['w','-b20','M:2']],
+ extra:'Enfonce l’hélice sur l’axe du moteur. Mets le cavalier du module sur 3,3 V, puis branche son adaptateur et appuie sur l’interrupteur. La carte Uno reste rangée.',
+ see:'L’hélice tourne. Éteins le module : elle s’arrête.',
+ trouble:[['Il ne tourne pas','Lance l’hélice d’une pichenette, moteur éteint, pour voir si elle est libre. Vérifie le voyant du module.'],['Il souffle du mauvais côté','Échange les deux fils du moteur.'],['Il chauffe','Éteins et laisse-le refroidir. Ne dépasse jamais 6 V.']],
+ quiz:[['Comment inverser le sens du moteur ?',['Échanger ses deux fils','Retourner la platine','Souffler dessus'],'Le courant passe dans l’autre sens, donc le moteur aussi.'],['Pourquoi ne pas l’alimenter avec la carte Uno ?',['Il demande trop de courant','Il est trop petit','Il est trop bruyant'],'Il pourrait l’abîmer. Le module est plus costaud.']],
+ defi:'Colorie un disque de papier léger et observe les couleurs quand il tourne.'},
+{w:6,id:28,t:'Le bouton invisible',sim:'touch',story:'Ohm veut sentir quand on lui fait un câlin. Donne-lui le sens du toucher !',
+ learn:'utiliser un capteur tactile',
+ know:'Comme l’écran d’un téléphone, ce capteur sent ton doigt sans qu’on appuie. Il marche même à travers une feuille de papier, mais pas à travers du métal.',
+ b:[['off','Capteur tactile',['GND','VCC','SIG']],['w','GND','M:GND'],['w','5V','M:VCC'],['w','D8','M:SIG']],
+ code:R`#define TOUCHER 8
+
+void setup() {
+  pinMode(TOUCHER, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  bool touche = ⟦digitalRead|analogWrite⟧(TOUCHER);   // 1 = touché, 0 = rien
+
+  if (touche) {
+    Serial.println("1 - Oh, un calin !");
+  } else {
+    Serial.println("0 - Il y a quelqu'un ?");
+  }
+  delay(1000);
+}`,hint:'On veut lire un état : oui ou non.',
+ ex:[['bool','Une valeur qui ne peut être que vraie (1) ou fausse (0).']],
+ see:'Chaque seconde, un message : 0 si tu ne touches pas, 1 si tu touches. Garde le doigt posé au moins une seconde.',
+ trouble:[['Toujours 0','SIG va sur D8. Éloigne le capteur des objets en métal.'],['Il est lent la première fois','Il s’était endormi pour économiser l’énergie. Il est plus rapide ensuite.']],
+ quiz:[['À travers quoi ne marche-t-il pas ?',['Du métal','Du papier','Du plastique fin'],'Le métal bloque la détection.'],['Combien de valeurs pour un bool ?',['2','10','1024'],'Vrai ou faux, c’est tout.']],
+ defi:'Cache le capteur sous une feuille décorée : bouton secret ! Ajoute la LED de la mission 1 pour qu’elle s’allume quand tu touches.'},
+{w:6,id:29,t:'Le code secret',sim:'keypad',story:'Dernière porte ! Le cœur d’Ohm est protégé par un clavier. À toi de le connecter pour le réveiller.',
+ learn:'lire un clavier de 16 touches',
+ know:'Les 16 touches sont rangées en 4 lignes et 4 colonnes. Avec 8 fils, la carte cherche où la ligne et la colonne se croisent, comme à la bataille navale.',
+ b:[['off','Clavier 4 × 4',['L1','L2','L3','L4','C1','C2','C3','C4']],['w','D9','M:L1'],['w','D8','M:L2'],['w','D7','M:L3'],['w','D6','M:L4'],['w','D5','M:C1'],['w','D4','M:C2'],['w','D3','M:C3'],['w','D2','M:C4']],
+ lib:'Installe la bibliothèque « Keypad » (de Mark Stanley et Alexander Brevig).',
+ code:R`#include <Keypad.h>
+
+char touches[4][4] = {
+  {'1','2','3','A'},
+  {'4','⟦5|0|B⟧','6','B'},
+  {'7','8','9','C'},
+  {'*','0','#','D'}
+};
+byte lignes[4]   = {9, 8, 7, 6};
+byte colonnes[4] = {5, 4, 3, 2};
+
+Keypad clavier = Keypad(makeKeymap(touches), lignes, colonnes, 4, 4);
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  char touche = clavier.getKey();
+  if (touche) {                    // une touche est appuyee ?
+    Serial.println(touche);
+  }
+}`,hint:'Regarde un clavier de téléphone : qu’y a-t-il entre le 4 et le 6 ?',
+ ex:[['char','Une seule lettre ou un seul signe, entre apostrophes.'],['getKey()','Donne la touche appuyée, ou rien du tout.']],
+ see:'Chaque touche appuyée s’écrit dans le moniteur série.',
+ trouble:[['Rien ne s’affiche','Règle le moniteur série sur 9600 et vérifie les 8 fils.'],['La mauvaise touche s’affiche','Les fils sont dans le désordre. Refais-les un par un, de D9 à D2.'],['Toute une ligne ne marche pas','Un seul fil est en cause : si 1, 2, 3 et A ne marchent pas, regarde L1 (D9).']],
+ quiz:[['Combien de fils pour 16 touches ?',['8','16','4'],'4 lignes + 4 colonnes = 8 fils.'],['La touche 5 est au croisement de…',['Ligne 2, colonne 2','Ligne 1, colonne 5','Ligne 5, colonne 1'],'Comme à la bataille navale !']],
+ defi:'Mission ultime : combine ce clavier avec le servomoteur pour fabriquer un coffre-fort qui s’ouvre avec TON code.'}
+];
+
+
+/* Dessin de la platine : tout vient des mêmes données que les consignes. */
+const X=c=>40+c*20, RY={'-t':28,'+t':48,J:86,I:106,H:126,G:146,F:166,E:226,D:246,C:266,B:286,A:306,'+b':344,'-b':364};
+const PINX={};['GND2','D13','D12','D11','D10','D9','D8','','D7','D6','D5','D4','D3','D2','D1','D0'].forEach((p,i)=>PINX[p]=[92+i*22,432]);
+['3V3','5V','GND','GND3','VIN','','A0','A1','A2','A3','A4','A5'].forEach((p,i)=>PINX[p]=[150+i*22,550]);
+const COL={red:'#e5383b',yellow:'#f2b705',green:'#2fa84f'}, FR={red:'rouge',yellow:'jaune',green:'verte'};
+const WC=[['#e07b00','orange'],['#2f6fde','bleu'],['#2c9a4b','vert'],['#8b46c9','violet'],['#c79a00','jaune'],['#8a5a35','marron'],['#7d8a86','gris']];
+const isPin=h=>/^(5V|GND|3V3|D\d|D1[0-3]|A[01])$/.test(h);
+function where(h,m){ // position d'un point du montage
+  if(h.startsWith('M:')){const o=m.b.find(p=>p[0]==='off');return [offX(m)+24+o[2].indexOf(h.slice(2))*27,446]}
+  const r=h.match(/^([+-][tb]|[A-J])(\d+)$/);return [X(+r[2]),RY[r[1]]];}
+const offX=m=>m.b.some(p=>p[0]==='psu')?200:484;
+const railName=h=>`rail ${h[0]==='+'?'rouge (+)':'bleu (−)'} du ${h[1]==='b'?'bas':'haut'}, colonne ${h.slice(2)}`;
+function nameOf(h,m,first){ if(first&&isPin(h))return `la broche <b>${h}</b> de la carte`;
+  if(h.startsWith('M:'))return `la borne <b>${h.slice(2)}</b> (${m.b.find(p=>p[0]==='off')[1].toLowerCase()})`;
+  return /^[+-]/.test(h)?`le <b>${railName(h)}</b>`:`le trou <b>${h}</b>`;}
+const wireCol=(p,i,m)=>{const net=p.slice(1,3).join(' ');if(/5V|3V3|\+[bt]/.test(net))return['#d8343c','rouge'];if(/GND|-[bt]/.test(net))return['#222','noir'];return WC[i%WC.length]};
+const OHM={'220':['220 Ω','rouge, rouge, marron',['#c62828','#c62828','#6d4323']],'330':['330 Ω','orange, orange, marron',['#ef7d00','#ef7d00','#6d4323']],'10k':['10 kΩ','marron, noir, orange',['#6d4323','#111','#ef7d00']]};
+function stepText(p,i,m){const c=p[1];switch(p[0]){
+ case'w':{const w=wireCol(p,i,m);return[`Relie ${nameOf(p[1],m,1)} à ${nameOf(p[2],m)}.`.replace(/ à le /," au "),`Fil ${w[1]} sur le dessin (une autre couleur marche aussi).`]}
+ case'r':return[`Pose une résistance de <b>${OHM[p[1]][0]}</b> entre ${nameOf(p[2],m)} et ${nameOf(p[3],m)}.`,`Anneaux : ${OHM[p[1]][1]}. Elle n’a pas de sens.`+(p[1]==='330'?' Une 220 Ω convient aussi.':'')];
+ case'led':return[`Place la LED <b>${FR[c]}</b> : patte longue dans le trou <b>${p[2]}</b>, patte courte dans le trou <b>${p[3]}</b>.`,'Elle a un sens !'];
+ case'buz':return[`Place le <b>${c.toLowerCase()}</b> : patte + (longue) dans le trou <b>${p[2]}</b>, l’autre dans le trou <b>${p[3]}</b>.`,'Si les pattes tombent dans d’autres trous, décale aussi les fils.'];
+ case'two':return[`Place la pièce « <b>${c}</b> » entre les trous <b>${p[2]}</b> et <b>${p[3]}</b>.`,'Elle n’a pas de sens.'];
+ case'pot':return[`Place le potentiomètre : ses 3 pattes dans les trous <b>D${c}</b>, <b>D${c+1}</b> et <b>D${c+2}</b>.`,'Si les pattes sont plus écartées, garde 3 colonnes différentes et décale les fils.'];
+ case'btn':return[`Pose un bouton à cheval sur la rainure, dans les trous <b>E${c}</b>, <b>E${c+2}</b>, <b>F${c}</b>, <b>F${c+2}</b>.`,'Il doit faire « clic » en s’enfonçant dans la platine.'];
+ case'rgb':return[`Place la LED RGB dans les trous <b>D${c}</b>, <b>D${c+1}</b>, <b>D${c+2}</b>, <b>D${c+3}</b>.`,`Sa patte la plus longue va dans le trou D${c+1}. Côté plat face à toi, le rouge est à gauche.`];
+ case'chip':return[`Pose la puce 74HC595 à cheval sur la rainure, colonnes <b>${c}</b> à <b>${c+7}</b>.`,'L’encoche (petit creux) va à gauche. Redresse doucement les pattes si besoin.'];
+ case'seg1':return[`Place l’afficheur à 1 chiffre à cheval sur la rainure, colonnes <b>${c}</b> à <b>${c+4}</b>.`,'Le point lumineux doit être en bas à droite.'];
+ case'seg4':return[`Place l’afficheur à 4 chiffres à cheval sur la rainure, colonnes <b>${c}</b> à <b>${c+5}</b>.`,'Les points sont vers le bas. Les pattes doivent être de chaque côté de la rainure.'];
+ case'on':return[`Plante « <b>${c}</b> » dans la ligne J, colonnes <b>${p[2]}</b> à <b>${p[2]+p[3].length-1}</b>.`,`De gauche à droite : ${p[3].length>6?p[3][0]+' … '+p[3].at(-1):p[3].join(', ')}. Vérifie les noms écrits sur ta pièce.`];
+ case'off':return[`Pose « <b>${c}</b> » à côté de la platine.`,'Il se branche avec des fils mâle-femelle ou avec sa propre prise. Fie-toi aux noms, l’ordre peut être différent sur ta pièce.'];
+ case'psu':return['Enfonce le module d’alimentation au bout de la platine, sur les rails.','Le + du module va sur le rail rouge, le − sur le rail bleu. Laisse-le éteint.'];}}
+const L=(x1,y1,x2,y2,c,w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
+const chipName=h=>h.replace('M:','').replace(/^([+-])[tb](\d+)$/,(_,a,b)=>`${a==='-'?'−':'+'} col. ${b}`);
+function draw(p,i,m,on,info){let s='',pts=[],names=[];const at=h=>{const q=where(h,m);pts.push(q);names.push(chipName(h));return q},c=p[1];
+ const pin=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#9aa39f"/>`;
+ switch(p[0]){
+ case'w':{const a=isPin(p[1])?PINX[p[1]]:where(p[1],m),b=where(p[2],m);pts=[a,b];names=[isPin(p[1])?p[1].replace(/^D/,'broche '):chipName(p[1]),chipName(p[2])];const col=wireCol(p,i,m)[0],[x1,y1]=a,[x2,y2]=b;
+  const board=isPin(p[1]),off=p[2].startsWith('M:');let d;
+  if(off){const up=Math.min(y1,y2)-26-(i%5)*5;d=y1<400?`M${x1} ${y1}C${x1} ${y1+44} ${x2} ${y2-44} ${x2} ${y2}`:`M${x1} ${y1}C${x1} ${up-14} ${x2} ${up-14} ${x2} ${y2}`}
+  else if(board)d=`M${x1} ${y1}C${x1} ${y1-55} ${x2} ${y2+60} ${x2} ${y2}`;
+  else if(Math.abs(x1-x2)<3)d=`M${x1} ${y1}Q${x1+11} ${(y1+y2)/2} ${x2} ${y2}`;
+  else d=`M${x1} ${y1}Q${(x1+x2)/2} ${(y1===y2?y1-24-(Math.floor(i/3)%7)*21:Math.min(y1,y2)+Math.abs(y1-y2)*.5)} ${x2} ${y2}`;
+  s=`<path d="${d}" fill="none" stroke="#fff" stroke-width="6.5" opacity=".55"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;break}
+ case'r':{const[x1,y1]=at(p[2]),[x2,y2]=at(p[3]),mx=(x1+x2)/2,my=(y1+y2)/2,an=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+  s=L(x1,y1,x2,y2,'#8d9692',2.5)+`<g transform="translate(${mx} ${my}) rotate(${an})"><rect x="-17" y="-6" width="34" height="12" rx="5" fill="#e7cfa0" stroke="#a98c55"/>${OHM[c][2].map((k,j)=>`<rect x="${-12+j*7}" y="-6" width="3.6" height="12" fill="${k}"/>`).join('')}<rect x="11" y="-6" width="3" height="12" fill="#c9a227"/></g>`;break}
+ case'led':{const[x1,y1]=at(p[2]),[x2]=at(p[3]);s=pin(x1,y1)+pin(x2,y1)+L(x1,y1,x1,y1-12,'#8d9692')+L(x2,y1,x2,y1-12,'#8d9692')+`<path d="M${x1-3} ${y1-10}v-14a13 13 0 0 1 26 0v14z" fill="${COL[c]}" stroke="#0004"/>`+T(x1-6,y1+15,'+','font-size="15" font-weight="800" fill="#b3151b"');break}
+ case'buz':{const[x1,y1]=at(p[2]),[x2]=at(p[3]);s=`<circle cx="${(x1+x2)/2}" cy="${y1}" r="37" fill="#222b29"/><circle cx="${(x1+x2)/2}" cy="${y1}" r="7" fill="#56625e"/>`+pin(x1,y1)+pin(x2,y1)+T(x1-4,y1-9,'+','font-size="15" font-weight="800" fill="#fff"');break}
+ case'two':{const[x1,y1]=at(p[2]),[x2]=at(p[3]);s=pin(x1,y1)+pin(x2,y1)+`<ellipse cx="${(x1+x2)/2}" cy="${y1-14}" rx="19" ry="12" fill="${/Photo/.test(c)?'#d9694a':/Therm/.test(c)?'#222':'#9fb0ab'}" stroke="#0005"/>`+L(x1,y1,x1,y1-9,'#8d9692')+L(x2,y1,x2,y1-9,'#8d9692');break}
+ case'pot':{const q=[0,1,2].map(k=>at('D'+(c+k)));s=`<rect x="${q[0][0]-13}" y="${q[0][1]-32}" width="66" height="38" rx="5" fill="#2f6fde"/><circle cx="${q[1][0]}" cy="${q[1][1]-15}" r="12" fill="#e8ecea"/>`+L(q[1][0],q[1][1]-15,q[1][0]+6,q[1][1]-23,'#445')+q.map(a=>pin(...a)).join('');break}
+ case'btn':{const[x1,y1]=at('E'+c),[x2]=at('E'+(c+2)),[,y2]=at('F'+c);at('F'+(c+2));s=`<rect x="${x1-6}" y="${y2+6}" width="52" height="${y1-y2-12}" rx="5" fill="#3a4643"/><circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="14" fill="#e8ecea" stroke="#0004"/>`+[x1,x2].flatMap(x=>[L(x,y1,x,y1-10,'#9aa39f'),L(x,y2,x,y2+10,'#9aa39f')]).join('');break}
+ case'rgb':{const q=[0,1,2,3].map(k=>at('D'+(c+k)));s=q.map(a=>pin(...a)+L(a[0],a[1],a[0],a[1]-9,'#8d9692')).join('')+`<defs><linearGradient id="rgbg"><stop offset="0" stop-color="#ff5a5a"/><stop offset=".5" stop-color="#5fe07a"/><stop offset="1" stop-color="#5a8bff"/></linearGradient></defs><rect x="${q[0][0]-4}" y="${q[0][1]-32}" width="68" height="24" rx="12" fill="url(#rgbg)" stroke="#0004"/>`;break}
+ case'chip':case'seg1':case'seg4':{const n={chip:8,seg1:5,seg4:6}[p[0]],[lo,hi]={chip:['E','F'],seg1:['D','H'],seg4:['E','G']}[p[0]];const a=[...Array(n).keys()].flatMap(k=>[at(lo+(c+k)),at(hi+(c+k))]);const x=X(c),y1=RY[lo],y2=RY[hi],w=(n-1)*20,my=(y1+y2)/2;
+  s=`<rect x="${x-10}" y="${y2+5}" width="${w+20}" height="${y1-y2-10}" rx="4" fill="#1d2523"/>`;
+  if(p[0]==='chip')s+=`<path d="M${x-10} ${my-7}a7 7 0 0 1 0 14z" fill="#8d9692"/>`+T(x+w/2,my+5,'74HC595','fill="#fff" font-size="13" text-anchor="middle"');
+  else{const k=p[0]==='seg1'?1:4;for(let j=0;j<k;j++)s+=T(k===1?x+w/2:x+7+j*29,my+(k===1?16:9),'8',`fill="#ff5a4d" font-size="${k===1?46:27}" font-weight="700" text-anchor="middle" font-family="Consolas,monospace"`)+`<circle cx="${k===1?x+w/2+20:x+18+j*29}" cy="${my+(k===1?14:9)}" r="2.5" fill="#ff5a4d"/>`}
+  s+=a.map(q=>pin(...q)).join('');break}
+ case'on':{const n=p[3].length,q=p[3].map((_,k)=>at('J'+(p[2]+k)));s=`<rect x="${q[0][0]-12}" y="4" width="${n*20+4}" height="74" rx="6" fill="#235b8f"/>`+T(q[0][0]+(n-1)*10,17,c.replace(/^(Capteur|Récepteur) /,''),'fill="#fff" font-size="12" text-anchor="middle"')+q.map((a,k)=>pin(...a)+`<text transform="translate(${a[0]+4} 76) rotate(-90)" fill="#fff" font-size="12">${p[3][k]}</text>`).join('');break}
+ case'off':{const n=p[2].length,x=offX(m);s=`<rect x="${x}" y="438" width="${n*27+21}" height="108" rx="9" fill="#235b8f"/>`+p[2].map((l,k)=>{const q=[x+24+k*27,446];return`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#f3c78f"/><text transform="translate(${q[0]+5} 514) rotate(-90)" fill="#fff" font-size="13">${l}</text>`}).join('')+T(x+4,562,c,'font-size="13" fill="#17302b" font-weight="600"');pts=[[x+n*13.5+10,490]];names=[];break}
+ case'psu':s=`<rect x="34" y="16" width="46" height="362" rx="6" fill="#2b3a37"/><text transform="translate(63 300) rotate(-90)" fill="#fff" font-size="14">Module 3,3 V / 5 V</text>`+T(42,352,'+ −','fill="#f3c78f" font-size="13"');pts=[[57,200]];names=[];break}
+ if(info)info.push(...pts.map((q,k)=>[q,names[k]]));
+ if(on){const big=p[0]==='psu'||p[0]==='off',mid=pts.reduce((a,q)=>a+q[0],0)/pts.length,few=pts.length<3?pts.map((_,k)=>k):p[0]==='chip'||p[0].startsWith('seg')?[0,1,pts.length-2,pts.length-1]:p[0]==='btn'?[0,1,2,3]:[0,pts.length-1];
+  s=(big?'':`<g class="drop">`)+s+(big?'':'</g>')+(big?'':few.map(k=>{const[x,y]=pts[k],t=names[k];if(!t)return'';const w=t.length*8.5+12,c=t[0]==='−'?'#1d4fa8':t[0]==='+'?'#a11d23':'#17302b';const x0=Math.max(2,x<mid||(p[0]==='w'&&x===mid)?x-w-15:x+15);return`<g class="lab"><rect x="${x0}" y="${y-11}" width="${w}" height="22" rx="6" fill="#ffe27a" stroke="${c}" stroke-width="1.5"/><text x="${x0+w/2}" y="${y+5}" font-size="14" font-weight="800" text-anchor="middle" fill="${c}">${t}</text></g>`}).join(''))}
+ if(on)s+=pts.map(q=>`<circle class="ring" cx="${q[0]}" cy="${q[1]}" r="${p[0]==='psu'||p[0]==='off'?24:11}" fill="none" stroke="#d8343c" stroke-width="3"/>`).join('');
+ return `<g>${s}</g>`;}
+function base(N,holeAttr){const W=X(N)+30;let s=`<rect x="28" y="8" width="${W-28}" height="376" rx="10" fill="#f0f1ea" stroke="#cfd3c6"/><rect x="28" y="184" width="${W-28}" height="24" fill="#dcdfd3"/>`;
+ for(const[k,c]of[['-t','#3b78d8'],['+t','#d8343c'],['+b','#d8343c'],['-b','#3b78d8']]){const y=RY[k]+(k==='-t'||k==='+b'?-11:11);s+=L(48,y,W-12,y,c,1.6)+T(33,RY[k]+5,k[0]==='+'?'+':'−',`fill="${c}" font-size="15" font-weight="800"`)}
+ for(const[k,y]of Object.entries(RY)){if(k.length===1)s+=T(36,y+4,k,'fill="#6c7a74" font-size="12"');for(let c=1;c<=N;c++)s+=`<rect x="${X(c)-3}" y="${y-3}" width="6" height="6" rx="1" fill="#7f8a85" ${holeAttr?holeAttr(k+c):''}/>`}
+ for(let c=1;c<=N;c++)if(c===1||c%5===0)s+=T(X(c),324,c,'fill="#6c7a74" font-size="11" text-anchor="middle"')+T(X(c),70,c,'fill="#6c7a74" font-size="11" text-anchor="middle"');
+ return[s,W];}
+function uno(){let s=`<rect x="60" y="418" width="400" height="146" rx="10" fill="#0f7288"/><rect x="40" y="446" width="52" height="42" rx="3" fill="#b9c2c0"/>`+T(200,502,'UNO R3','fill="#fff" font-size="20" font-weight="800"')+T(45,472,'USB','font-size="12" fill="#17302b"');
+ for(const[k,[x,y]]of Object.entries(PINX)){if(!k)continue;s+=`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#142623"/>`;const l=k.replace(/^GND\d/,'GND').replace(/^D/,'')+(['D3','D5','D6','D9','D10','D11'].includes(k)?'~':'');s+=y<500?T(k==='GND2'?x-7:x,y+21,l,'fill="#fff" font-size="12" text-anchor="middle"'):`<text transform="translate(${x+4} ${y-10}) rotate(-90)" fill="#fff" font-size="12">${l}</text>`}
+ return s;}
+function boardSVG(m,upto,on){const[s,W]=base(m.N||30);const psu=m.b.some(p=>p[0]==='psu'),off=m.b.find(p=>p[0]==='off');const w=Math.max(W+10,off?offX(m)+off[2].length*27+40:0);
+ const seq=m.b.map((p,i)=>[p,i]).slice(0,upto);const wires=seq.filter(q=>q[0][0]==='w'),parts=seq.filter(q=>q[0][0]!=='w');
+ return `<svg viewBox="0 0 ${w} 574" role="img" aria-label="Schéma du montage de la mission">${s}${psu?'':uno()}${on<0?[...parts,...wires].map(([p,i])=>draw(p,i,m,false)).join(''):`<g opacity=".3">${[...parts,...wires].filter(q=>q[1]!==on).map(([p,i])=>draw(p,i,m,false)).join('')}</g>${draw(m.b[on],on,m,true)}`}</svg>`;}
+/* Loupes : gros plan sur les trous de l'étape en cours. */
+function loupes(m,k){const p=m.b[k];if(p[0]==='psu'||p[0]==='off')return'';const info=[];draw(p,k,m,false,info);const xs=info.map(a=>a[0][0]),ys=info.map(a=>a[0][1]);let V;
+ if(Math.max(...xs)-Math.min(...xs)<64&&Math.max(...ys)-Math.min(...ys)<50)V=[[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2,info.length===1?info[0][1]:info.length===2?info[0][1]+' et '+info[1][1]:info[0][1]+' à '+info.at(-1)[1]]];
+ else if(info.length>2)return'';else V=info.map(([q,n])=>[q[0],q[1],n]);
+ const src=boardSVG(m,k+1,k).replace(/<svg[^>]*>|<\/svg>/g,'').replace('class="drop"','');
+ return V.map(([x,y,n])=>`<figure><svg viewBox="${x-56} ${y-42} 112 84" aria-hidden="true">${src}</svg><figcaption>${n}</figcaption></figure>`).join('');}
+/* Encadré des pièces à prendre. */
+function takeBox(p,i,m){const c=p[1],w=p[0]==='w'?wireCol(p,i,m):0;const name=w?`Fil ${w[1]}`:({r:'Résistance '+(OHM[c]||[''])[0],led:'LED '+FR[c],pot:'Potentiomètre',btn:'Bouton-poussoir',rgb:'LED RGB',chip:'Puce 74HC595',seg1:'Afficheur 1 chiffre',seg4:'Afficheur 4 chiffres',psu:'Module d’alimentation'})[p[0]]||c;
+ const im=w?svg(120,90,pa('M22 58C44 10 76 86 98 34',w[0],8)+pa('M8 66L22 58M98 34l14-8',G,4)):pic(picOfStep(p));return`<div class="take">${im}<b>1 ×</b><span>${name}</span></div>`}
+
+
+/* Illustrations : tout est dessiné ici, sans image externe. */
+const CALM=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+const svg=(w,h,s,alt='')=>`<svg viewBox="0 0 ${w} ${h}" ${alt?`role="img" aria-label="${alt}"`:'aria-hidden="true"'}>${s}</svg>`;
+const rc=(x,y,w,h,f,r=6,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const ci=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const pa=(d,c,w=3,f='none')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${f}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const tx=(x,y,s,z=18,f='#17302b',a='middle',e='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${f}" text-anchor="${a}" font-weight="700" ${e}>${s}</text>`;
+const G='#9aa39f',ring=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#17302b" stroke-width="8"/><rect class="hl" x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#ffc53d" stroke-width="5"/>`;
+/* ---- Pièces (120 x 90) ---- */
+const bigLed=(c)=>pa('M52 52v33M68 52v24',G,4)+`<path d="M42 54V30a18 18 0 0 1 36 0v24z" fill="${c}" stroke="#0003"/>`+rc(38,50,44,7,c,2)+pa('M52 32a9 9 0 0 1 6-9','#fff9',4);
+const resPic=b=>pa('M6 45h108',G,4)+rc(28,31,64,28,'#e7cfa0',13,'stroke="#a98c55"')+b.map((c,i)=>rc(37+i*12,31,6,28,c,0)).join('')+rc(80,32,5,26,'#c9a227',0);
+const modPic=(n,s='')=>rc(16,12,88,54,'#235b8f',6)+s+[0,1,2,3].slice(0,n).map(i=>pa(`M${60-(n-1)*8+i*16} 66v16`,'#e0a05a',4)).join('');
+const PIC={
+ uno:rc(18,14,92,62,'#0f7288',7)+rc(8,22,26,18,'#b9c2c0',2)+rc(10,54,20,14,'#222',2)+rc(44,17,60,7,'#142623',1)+rc(50,66,54,7,'#142623',1)+rc(56,44,42,11,'#222',1)+tx(76,39,'UNO',12,'#fff'),
+ usb:pa('M32 45C46 4 72 86 88 45','#2f6fde',7)+rc(6,33,28,24,'#cfd6d3',3)+rc(12,38,8,5,'#444',0)+rc(12,47,8,5,'#444',0)+rc(86,31,28,28,'#cfd6d3',6)+rc(94,38,13,14,'#444',2),
+ bread:rc(6,14,108,62,'#f0f1ea',5,'stroke="#bfc4b5" stroke-width="2"')+pa('M12 20h96M12 70h96','#d8343c',1.5)+rc(6,42,108,6,'#d3d7c9',0)+[27,32,37,53,58,63].map(y=>[...Array(15)].map((_,i)=>rc(14+i*6.6,y,2.6,2.6,'#7f8a85',0)).join('')).join(''),
+ wires:[['#d8343c',16],['#222',38],['#e07b00',60]].map(([c,y])=>pa(`M20 ${y}C44 ${y-14} 76 ${y+30} 100 ${y+10}`,c,6)+pa(`M8 ${y+2}L20 ${y}M100 ${y+10}l12 2`,G,3)).join(''),
+ led:bigLed('#e5383b'),ledy:bigLed('#f2b705'),ledg:bigLed('#2fa84f'),
+ r220:resPic(['#c62828','#c62828','#6d4323']),r330:resPic(['#ef7d00','#ef7d00','#6d4323']),r10k:resPic(['#6d4323','#111','#ef7d00']),
+ btn:rc(32,18,56,52,'#3a4643',7)+ci(60,44,17,'#e8ecea')+pa('M40 18V6M80 18V6M40 70v12M80 70v12',G,5),
+ pot:rc(24,14,72,54,'#2f6fde',7)+ci(60,40,19,'#e8ecea')+pa('M60 40l10-12','#445',5)+pa('M42 68v16M60 68v16M78 68v16',G,4),
+ buz:ci(60,40,32,'#222b29')+ci(60,40,7,'#56625e')+tx(40,30,'+',18,'#fff')+pa('M48 70v16M72 70v12',G,4),
+ ldr:pa('M50 50v34M70 50v34',G,4)+`<ellipse cx="60" cy="36" rx="30" ry="22" fill="#e88a6d" stroke="#b55a3f" stroke-width="2"/>`+pa('M40 30h10v12h10V28h10v14h10','#8e2f1b',3),
+ therm:pa('M54 44v42M66 44v42',G,3)+ci(60,32,16,'#222'),
+ tilt:pa('M52 60v26M68 60v26',G,4)+rc(42,8,36,54,'#c9a24a',8)+ci(60,22,9,'#eef1ef','stroke="#777"'),
+ rgb:pa('M42 54v24M54 54v32M66 54v24M78 54v20',G,4)+`<defs><linearGradient id="pg"><stop offset="0" stop-color="#ff5a5a"/><stop offset=".5" stop-color="#5fe07a"/><stop offset="1" stop-color="#5a8bff"/></linearGradient></defs><path d="M36 54V32a24 24 0 0 1 48 0v22z" fill="url(#pg)"/>`,
+ chip:pa([...Array(8)].map((_,i)=>`M${20+i*11.4} 22v-10M${20+i*11.4} 62v10`).join(''),G,4)+rc(10,22,100,40,'#1d2523',4)+ci(11,42,7,'#8d9692')+tx(64,47,'74HC595',14,'#fff'),
+ seg1:rc(32,4,56,82,'#1d2523',5)+tx(58,66,'8',62,'#ff5a4d','middle','font-family="Consolas,monospace"')+ci(80,70,4,'#ff5a4d'),
+ seg4:rc(6,18,108,54,'#1d2523',5)+tx(60,60,'1234',44,'#ff5a4d','middle','font-family="Consolas,monospace"'),
+ lcd:rc(4,14,112,60,'#1f7a4a',5)+rc(12,24,96,38,'#a9c934',3)+tx(60,49,'Bonjour!',19,'#1b2a05','middle','font-family="Consolas,monospace"'),
+ sonar:modPic(4,ci(40,38,19,'#c9d0cd')+ci(40,38,12,'#333')+ci(80,38,19,'#c9d0cd')+ci(80,38,12,'#333')),
+ ir:pa('M48 48v36M60 48v36M72 48v36',G,4)+rc(38,10,44,40,'#222b29',5)+ci(60,30,13,'#3f4b47'),
+ dht:modPic(3,rc(32,17,56,42,'#38b3e6',4)+[0,1,2].map(j=>[0,1,2,3].map(i=>rc(40+i*11,23+j*11,7,7,'#1b7ba6',1)).join('')).join('')),
+ servo:rc(26,28,66,46,'#2f6fde',5)+rc(12,38,94,8,'#2558b0',2)+ci(46,24,11,'#e8ecea')+pa('M46 24L88 10','#fff',9)+pa('M46 24L88 10','#cdd5d2',5)+pa('M92 62h22M92 67h22M92 72h22','#e07b00',3),
+ step:ci(38,42,30,'#b9c2c0')+ci(38,42,7,'#d9a531')+rc(74,20,42,46,'#2c9a4b',4)+rc(80,30,12,26,'#222',2)+pa('M66 42h16','#e07b00',5)+[0,1,2,3].map(i=>ci(106,28+i*10,3,'#ff5a4d')).join(''),
+ water:rc(42,4,36,30,'#a92c2c',4)+rc(42,34,36,50,'#c74444',3)+pa('M48 38v42M54 38v42M60 38v42M66 38v42M72 38v42','#f3c78f',2.5),
+ joy:rc(22,20,76,62,'#222b29',7)+ci(60,48,24,'#3f4b47')+ci(56,38,18,'#111')+ci(52,33,8,'#444'),
+ motor:rc(28,30,48,34,'#b9c2c0',8)+rc(70,34,14,26,'#f2b705',3)+pa('M28 47H14','#777',5)+pa('M14 47C2 30 4 12 12 10S22 30 14 47C24 66 22 84 14 84S4 64 14 47','#e07b00',2,'#f6b06a')+pa('M84 40h24','#d8343c',4)+pa('M84 54h24','#222',4),
+ touch:modPic(3,ci(60,38,18,'none','stroke="#fff" stroke-width="3"')+ci(60,38,8,'#fff')),
+ keypad:rc(26,2,68,72,'#222b29',5)+[0,1,2,3].map(j=>[0,1,2,3].map(i=>rc(32+i*15,8+j*16,11,11,i===3?'#d8343c':'#5a8bff',2)).join('')).join('')+pa('M44 74v14M52 74v14M60 74v14M68 74v14M76 74v14','#555',4),
+ psu:rc(10,24,100,40,'#222b29',5)+rc(2,32,20,22,'#555',2)+rc(28,14,20,16,'#cfd6d3',2)+rc(56,34,10,16,'#f2b705',2)+rc(76,34,10,16,'#f2b705',2)+ci(98,34,5,'#3ddc68')+pa('M34 64v14M46 64v14M74 64v14M86 64v14',G,4),
+ adapt:rc(12,16,46,46,'#333',7)+pa('M24 16V4M46 16V4',G,5)+pa('M58 40C84 40 70 74 94 74','#333',5)+rc(92,66,24,16,'#555',3)+tx(35,45,'9 V',15,'#fff')
+};
+const pic=(k,alt='')=>svg(120,90,PIC[k],alt);
+/* nom affiché -> dessin + explication toute simple */
+const PARTS=[[/^Carte Uno/,'uno','Le cerveau. Elle obéit à ton programme.'],[/^Câble USB/,'usb','Il relie la carte à l’ordinateur et lui apporte l’électricité.'],[/^Platine/,'bread','Une plaque pleine de trous pour relier les pièces, sans colle.'],[/^Fils/,'wires','Ils transportent l’électricité d’un trou à l’autre.'],
+[/^LED rouge/,'led','Une mini-lampe. Elle a un sens : longue patte vers le +.'],[/^LED jaune/,'ledy','Une mini-lampe jaune, avec le même sens que la rouge.'],[/^LED verte/,'ledg','Une mini-lampe verte, avec le même sens que la rouge.'],[/^Résistance 220/,'r220','Elle freine l’électricité pour protéger la LED.'],[/^Résistance 330/,'r330','Comme la 220 Ω, mais elle freine un peu plus.'],[/^Résistance 10/,'r10k','Elle freine beaucoup : elle aide la carte à bien lire.'],
+[/^Bouton/,'btn','Tant que tu appuies, l’électricité passe.'],[/^Potentio/,'pot','Un bouton que l’on tourne, comme celui du volume.'],[/^Buzzer actif/,'buz','Il fait « biiip » dès qu’il a du courant.'],[/^Buzzer passif/,'buz','Un mini haut-parleur : c’est toi qui choisis la note.'],[/^LED RGB/,'rgb','Trois lampes en une : rouge, verte et bleue.'],[/^Photo/,'ldr','Un œil : il sent s’il fait jour ou noir.'],[/^Capteur d’incl/,'tilt','Une bille roule dedans quand on le penche.'],[/^Puce/,'chip','Elle commande huit LED avec trois fils.'],[/^Afficheur à 1/,'seg1','Il dessine un chiffre avec des bâtonnets lumineux.'],[/^Afficheur à 4/,'seg4','Quatre chiffres côte à côte.'],
+[/^Servo/,'servo','Un moteur qui se place à l’angle demandé.'],[/ULN2003/,'step','Un moteur très précis et sa petite carte verte.'],[/HC-SR04/,'sonar','Il mesure les distances grâce à l’écho.'],[/^Récepteur/,'ir','Il reçoit les signaux de la télécommande.'],[/DHT11/,'dht','Il mesure la température et l’humidité.'],[/^Écran/,'lcd','Deux lignes de seize lettres.'],[/d’eau/,'water','Il sent l’eau sur ses lignes brillantes.'],[/^Joystick/,'joy','Comme sur une manette de jeu.'],[/^Therm/,'therm','Une petite perle qui sent la chaleur.'],[/^Moteur/,'motor','Il fait tourner l’hélice.'],[/^Module d/,'psu','Il donne de l’énergie à la platine.'],[/^Adapt/,'adapt','La source d’énergie du module.'],[/tactile/,'touch','Il sent ton doigt sans que tu appuies.'],[/^Clavier/,'keypad','Seize touches, comme un digicode.']];
+const partOf=n=>PARTS.find(p=>p[0].test(n));
+const picOfStep=p=>({w:'wires',r:'r'+p[1],led:{red:'led',yellow:'ledy',green:'ledg'}[p[1]],btn:'btn',pot:'pot',rgb:'rgb',chip:'chip',seg1:'seg1',seg4:'seg4',psu:'psu'})[p[0]]||partOf(p[1])[1];
+/* ---- Grandes scènes (480 x 270) ---- */
+const at=(x,y,z,k)=>`<g transform="translate(${x} ${y}) scale(${z})">${PIC[k]}</g>`;
+const scene=(s,alt)=>svg(480,270,rc(0,0,480,270,'#e3efe6',0)+s,alt);
+const arrow=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),p=(d)=>`${x2-15*Math.cos(a+d)} ${y2-15*Math.sin(a+d)}`;return pa(`M${x1} ${y1}L${x2} ${y2}M${p(.55)}L${x2} ${y2}L${p(-.55)}`,'#c25e00',6)};
+const pc=(x,y,z=1)=>`<g transform="translate(${x} ${y}) scale(${z})">${rc(10,0,120,78,'#17302b',7)}${rc(17,7,106,64,'#fff',3)}${pa('M26 20h50M26 32h70M32 44h40M26 56h26','#0f7288',5)}${rc(0,80,140,11,'#7d8a86',4)}</g>`;
+function loopScene(mode){ // ferme | ouvert | envers
+ const on=mode==='ferme',p='M130 60H350V205H130Z';
+ return scene(pa(mode==='ouvert'?'M130 100V60H215M270 60H350V205H130V175':p,'#c25e00',7)+rc(96,96,68,82,'#333',8)+rc(96,96,68,26,'#d9a531',8)+rc(116,84,28,14,'#8d9692',3)+tx(130,117,'+',24,'#222')+tx(130,168,'−',26,'#fff')+
+ (on?ci(350,130,62,'#ffd02e','opacity=".45"'):'')+`<g transform="rotate(${mode==='envers'?-90:90} 350 132) translate(290 87)">${''}</g>`+
+ `<g transform="translate(350 132) rotate(${mode==='envers'?180:0})"><path d="M-24 -22H24L0 20Z" fill="${on?'#ff3b3b':'#b98a8a'}" stroke="#17302b" stroke-width="3"/>${pa('M-24 22H24','#17302b',5)}</g>`+tx(426,138,on?'Allumée':'Éteinte',18)+
+ (mode==='ouvert'?pa('M215 60l48-30','#c25e00',7)+tx(243,96,'coupé !',19,'#a11d23'):'')+(mode==='envers'?tx(350,50,'à l’envers !',19,'#a11d23'):'')+
+ (on&&!CALM?[0,1,2,3,4,5].map(i=>`<circle r="6" fill="#ffd02e" stroke="#7a5200" stroke-width="1.5"><animateMotion dur="5s" begin="-${i*.83}s" repeatCount="indefinite" path="M130 90V60H350V205H130V180"/></circle>`).join(''):''),
+ {ferme:'Circuit fermé : la pile, le fil et la LED forment une boucle, la LED est allumée',ouvert:'Le fil est coupé, la LED est éteinte',envers:'La LED est branchée à l’envers, elle est éteinte'}[mode]);}
+/* La carte Uno en grand. hl = zone entourée */
+const ZONES={usb:[36,42,80,58],jack:[44,186,72,52],num:[150,20,300,48],p13:[179,20,24,48],gndh:[156,20,24,48],power:[186,204,136,56],v5:[214,204,24,56],gnd:[236,204,48,56],ana:[322,204,140,56],a0:[322,204,24,56],L:[150,84,42,30],on:[404,84,44,30],reset:[112,24,36,32]};
+function unoBig(hl,zoom){const D=['GND','13','12','~11','~10','~9','8','7','~6','~5','4','~3','2'],P=['3V3','5V','GND','GND','VIN','','A0','A1','A2','A3','A4','A5'];
+ let s=rc(80,16,386,246,'#0f7288',12)+rc(40,46,72,50,'#c3cbc8',3)+tx(76,77,'USB',17)+rc(48,190,64,44,'#222',4)+rc(116,28,28,24,'#cfd6d3',3)+ci(130,40,8,'#a11d23')+rc(200,136,150,34,'#1b2321',4)+tx(275,158,'cerveau',16,'#fff')+
+ rc(156,90,14,10,'#ffc53d',2)+tx(182,102,'L',17,'#fff')+rc(410,90,14,10,'#3ddc68',2)+tx(438,102,'ON',14,'#fff');
+ D.forEach((l,i)=>{const x=168+i*22.6;s+=rc(x-7,25,14,14,'#142623',1)+tx(x,56,l,i?11.5:10,'#fff')});P.forEach((l,i)=>{if(!l)return;const x=200+i*(i>5?22.4:22);s+=rc(x-7,238,14,14,'#142623',1)+tx(x,229,l,10,'#fff')});
+ if(hl)s+=[].concat(hl).map(h=>ring(...ZONES[h])).join('');
+ const z=zoom&&ZONES[hl]?(()=>{const[x,y,w,h]=ZONES[hl],W=Math.max(w+60,220),H=W*270/480;return`${Math.max(0,Math.min(480-W,x+w/2-W/2))} ${Math.max(0,Math.min(270-H,y+h/2-H/2))} ${W} ${H}`})():'0 0 480 270';
+ return`<svg viewBox="${z}" role="img" aria-label="Dessin de la carte Uno">${rc(0,0,480,270,'#e3efe6',0)}${s}</svg>`;}
+/* Fenêtre du logiciel Arduino. hl = zone, o = options */
+const IZ={verif:[14,44,34,32],send:[50,44,34,32],board:[122,44,196,32],serial:[436,44,34,32],edit:[48,82,424,112],out:[48,200,424,62],file:[8,20,62,22]};
+function ide(hl,o={}){const code=o.code||['void setup() {','  pinMode(LED_BUILTIN, OUTPUT);','}','void loop() {','  …'];
+ let s=rc(0,0,480,270,'#fff',0)+rc(0,0,480,20,'#dfe5e2',0)+tx(10,15,(o.name||'Blink')+' | Arduino IDE',12,'#17302b','start')+tx(16,36,'Fichier',13,'#17302b','start')+tx(76,36,'Modifier   Croquis   Outils   Aide',13,'#17302b','start','xml:space="preserve"')+
+ rc(0,42,480,36,'#0b7f85',0)+ci(31,60,13,'#e6f6f5')+pa('M25 60l5 5 8-10','#0b7f85',3.5)+ci(67,60,13,'#e6f6f5')+pa('M60 60h13M68 55l5 5-5 5','#0b7f85',3.5)+rc(126,48,188,24,'#fff',4)+tx(136,65,o.board||'Arduino Uno',14,'#17302b','start')+pa('M298 57l5 6 5-6','#17302b',2.5)+ci(451,58,8,'none','stroke="#fff" stroke-width="3"')+pa('M457 64l6 6','#fff',3.5)+
+ rc(0,78,42,192,'#eef2ef',0)+[96,126,156,186].map(y=>rc(12,y,18,18,'#a9b8b2',3)).join('')+(o.empty?'':code.map((l,i)=>tx(56,103+i*20,esc0(l),14,/^\/\//.test(l)?'#6c7a74':'#0f5d6b','start','font-family="Consolas,monospace" xml:space="preserve"')).join(''))+
+ rc(42,198,438,72,'#1c2826',0)+tx(56,222,o.out||'',15,o.bad?'#ff9d92':'#8ff0b0','start');
+ if(o.menu==='ex')s+=rc(8,42,150,96,'#fff',4,'stroke="#8d9692"')+tx(18,64,'Nouveau croquis',13,'#17302b','start')+tx(18,86,'Ouvrir…',13,'#17302b','start')+rc(10,94,146,24,'#cfe8d6',2)+tx(18,111,'Exemples            ›',13,'#17302b','start','xml:space="preserve"')+rc(158,94,120,52,'#fff',4,'stroke="#8d9692"')+rc(160,96,116,24,'#cfe8d6',2)+tx(168,113,'01.Basics        ›',13,'#17302b','start','xml:space="preserve"')+tx(168,136,'02.Digital',13,'#17302b','start')+rc(278,94,120,74,'#fff',4,'stroke="#8d9692"')+tx(288,113,'AnalogRead…',13,'#17302b','start')+rc(280,142,116,24,'#ffc53d',2)+tx(288,159,'Blink',14,'#17302b','start')+tx(288,135,'BareMinimum',13,'#17302b','start');
+ if(o.menu==='board')s+=rc(126,74,230,84,'#fff',4,'stroke="#8d9692"')+rc(128,76,226,28,'#ffc53d',2)+tx(138,95,'Arduino Uno   –   COM3',14,'#17302b','start','xml:space="preserve"')+tx(138,122,'Sélectionner une autre carte',13,'#17302b','start')+tx(138,140,'et un autre port…',13,'#17302b','start');
+ if(hl)s+=ring(...IZ[hl]);return svg(480,270,s,'Dessin de la fenêtre du logiciel Arduino');}
+const esc0=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const dialog=(t,l,b)=>scene(rc(80,40,320,190,'#fff',10,'stroke="#8d9692" stroke-width="2"')+rc(80,40,320,34,'#0b7f85',10)+tx(96,63,t,17,'#fff','start')+l.map((x,i)=>tx(100,106+i*26,x,17,'#17302b','start')).join('')+rc(262,186,120,32,'#ffc53d',6)+tx(322,208,b,16),t);
+/* Platine : montre les liaisons cachées */
+function breadX(mode){const N=14,[s,W]=base(N);let h='';const strip=(x,y,w,hh,c)=>rc(x,y,w,hh,c,7,'opacity=".55"');
+ if(mode==='col'||mode==='all'){for(let c=1;c<=N;c++){h+=strip(X(c)-7,RY.E-8,14,96,c===5||mode==='all'?'#1f8a4c':'#b9d8c4')}}
+ if(mode==='gap')h+=strip(X(5)-7,RY.E-8,14,96,'#1f8a4c')+strip(X(5)-7,RY.J-8,14,96,'#2f6fde');
+ if(mode==='rail')h+=strip(X(1)-8,RY['+b']-7,X(N)-X(1)+16,14,'#d8343c')+strip(X(1)-8,RY['-b']-7,X(N)-X(1)+16,14,'#2f6fde');
+ return svg(W+10,392,h?s.replace(/$/,'')+h:s,'Dessin de la platine avec ses liaisons cachées');}
+const ILL={
+ box:()=>scene(pa('M70 120h340l-26 130H96z','#8a5a35',4,'#c98f5a')+at(90,30,1.1,'uno')+at(200,18,1,'bread')+at(300,46,.9,'led')+tx(240,195,'KIT',44,'#6d4323'),'Une boîte qui contient les pièces du kit'),
+ chain:()=>scene(pc(18,80,.95)+arrow(156,122,186,122)+at(186,66,1.15,'uno')+arrow(326,122,356,122)+ci(420,96,48,'#ffd02e','opacity=".5"')+at(346,50,1.25,'led')+tx(84,205,'Tu écris',19)+tx(258,205,'Elle obéit',19)+tx(420,205,'Ça s’allume',19),'Tu écris un programme sur l’ordinateur, la carte obéit et la LED s’allume'),
+ one:k=>scene(at(90,18,2.5,k),'Dessin de la pièce'),
+ loop:loopScene,
+ pipe:(r)=>scene(rc(20,95,440,80,'#8fc3ef',0)+rc(0,85,480,10,'#5d7770',0)+rc(0,175,480,10,'#5d7770',0)+(r?`<path d="M180 85h120v32H200zM180 185h120v-32H200z" fill="#5d7770"/>`:'')+[40,90,140,340,390,440].map((x,i)=>pa(`M${x-12} 135h${r&&i>2?12:26}`,'#17302b',r&&i>2?4:8)).join('')+tx(240,60,r?'La résistance serre le tuyau':'Sans résistance : trop fort !',22)+tx(240,235,r?'La LED est protégée':'La LED grille',22,r?'#14522f':'#a11d23'),'Le courant comparé à de l’eau dans un tuyau'),
+ legs:()=>scene(`<g transform="translate(130 10) scale(1.8)">${bigLed('#e5383b')}${pa('M52 85v30M68 76v18',G,4)}</g>`+arrow(130,226,212,210)+tx(76,220,'Longue',21)+tx(76,244,'côté +',19,'#a11d23')+arrow(340,186,262,174)+tx(396,180,'Courte',21)+tx(396,204,'côté −',19,'#1d4fa8'),'LED : la longue patte est le côté plus, la courte le côté moins'),
+ insert:()=>scene(rc(40,170,400,80,'#f0f1ea',8,'stroke="#bfc4b5" stroke-width="2"')+[0,1,2].map(j=>[...Array(15)].map((_,i)=>rc(62+i*25,184+j*22,9,9,'#7f8a85',1)).join('')).join('')+`<g transform="translate(150 8) scale(1.55)">${bigLed('#e5383b')}</g>`+pa('M231 135v46M255 125v56',G,6)+arrow(330,50,330,130)+tx(400,96,'Enfonce',20),'Les pattes de la LED entrent dans deux trous voisins'),
+ path:()=>scene(at(6,80,1.15,'uno')+pa('M96 92V50H222','#e07b00',6)+at(196,34,1,'led')+pa('M264 110V125H300',G,4)+at(294,80,.95,'r220')+pa('M402 123H440V225H100V178','#222',6)+tx(150,40,'broche 13',18)+tx(260,216,'retour par GND',18)+tx(352,184,'résistance',18),'Le chemin du courant : broche 13, LED, résistance, GND'),
+ plug:()=>scene(pc(20,70,1.15)+pa('M180 130C230 60 240 200 296 128','#2f6fde',8)+at(280,70,1.5,'uno')+ci(436,150,9,'#3ddc68')+ci(436,150,17,'#3ddc68','opacity=".35"')+tx(392,236,'voyant vert allumé',18),'La carte est reliée à l’ordinateur par le câble USB'),
+ site:()=>scene(rc(40,24,400,222,'#fff',10,'stroke="#8d9692" stroke-width="2"')+rc(40,24,400,36,'#dfe5e2',10)+rc(76,31,340,22,'#fff',11)+tx(92,47,'arduino.cc/en/software',16,'#17302b','start')+tx(66,100,'Arduino IDE',26,'#0b7f85','start')+['Windows','macOS','Linux'].map((t,i)=>rc(66,116+i*40,170,32,i<2?'#0b7f85':'#a9b8b2',6)+tx(151,138+i*40,t,17,'#fff')).join('')+arrow(340,150,252,136)+tx(362,180,'Choisis',19)+tx(362,202,'ton ordinateur',19),'Page de téléchargement du logiciel'),
+ unplug:()=>scene(pc(20,70,1.1)+rc(196,118,52,24,'#cfd6d3',4)+pa('M248 130C270 130 280 130 300 130','#2f6fde',8)+at(290,70,1.4,'uno')+pa('M168 80l26 26M194 80l-26 26','#d8343c',8)+tx(240,236,'On débranche avant de toucher aux fils',20),'Le câble USB est débranché'),
+ bands:()=>scene(pa('M10 120h460',G,8)+rc(70,70,340,100,'#e7cfa0',44,'stroke="#a98c55" stroke-width="2"')+[['#c62828','2',120],['#c62828','2',180],['#6d4323','0',240]].map(([c,t,x])=>rc(x,70,30,100,c,0)+tx(x+15,214,t,34)).join('')+rc(340,72,24,96,'#c9a227',0)+tx(352,208,'précision',17)+tx(195,250,'2, 2, puis un zéro = 220 Ω',21)+tx(195,50,'rouge   rouge   marron',18,'#17302b','middle','xml:space="preserve"'),'Résistance rouge rouge marron doré : 220 ohms'),
+ psuok:()=>scene(at(20,10,1.4,'adapt')+tx(100,166,'prise ronde',18)+tx(240,90,'OU',34,'#a11d23')+at(290,10,1.4,'usb')+tx(375,166,'prise USB',18)+tx(240,226,'Jamais les deux en même temps',23,'#a11d23'),'Prise ronde ou USB, jamais les deux'),
+ psurail:()=>scene(rc(120,30,330,210,'#f0f1ea',8,'stroke="#bfc4b5"')+pa('M150 60h280M150 226h280','#3b78d8',3)+pa('M150 74h280M150 212h280','#d8343c',3)+rc(90,40,70,196,'#2b3a37',8)+rc(104,96,40,18,'#f2b705',3)+tx(124,130,'5 V',14,'#fff')+rc(104,160,40,18,'#f2b705',3)+tx(124,194,'3,3 V',14,'#fff')+arrow(220,140,166,108)+tx(320,150,'cavaliers jaunes',19),'Le module posé au bout de la platine, avec ses deux cavaliers')
+};
+
+
+/* Préparations : un diaporama (une image, une idée), un mini-jeu, un quiz. */
+const S3=(i,t,p)=>({i,t,p});
+const CAMP={
+ boite:{w:0,key:'boite',t:'Ouvre la boîte',story:'Ouvrons le kit ensemble. Pose les pièces devant toi, une par une, et compare avec les dessins.',learn:'reconnaître les pièces importantes',
+  slides:[S3(()=>ILL.chain(),'Le grand secret','Tu écris des ordres sur l’ordinateur. Une petite carte les lit et obéit. Ici, elle allume une lampe.'),
+   S3(()=>ILL.box(),'Ouvre ton kit','Il y a beaucoup de pièces, c’est normal ! Pour débuter, tu n’en utiliseras que six. Laisse les autres dans la boîte.'),
+   S3(()=>ILL.one('uno'),'1. La carte Uno','C’est le cerveau. Tiens-la par les bords et pose-la sur une table sèche, jamais sur du métal.'),
+   S3(()=>ILL.one('usb'),'2. Le câble USB','Il relie la carte à l’ordinateur. Laisse-le débranché pour l’instant.'),
+   S3(()=>ILL.one('bread'),'3. La platine','Une plaque pleine de trous. On y enfonce les pièces : pas besoin de colle.'),
+   S3(()=>ILL.one('wires'),'4. Les fils','Ils transportent l’électricité. La couleur ne change rien, elle sert juste à s’y retrouver.'),
+   S3(()=>ILL.one('led'),'5. La LED','Une mini-lampe avec deux pattes. Regarde bien : une patte est plus longue que l’autre.'),
+   S3(()=>ILL.one('r220'),'6. La résistance','Un petit tube avec des anneaux de couleur. Elle protège la LED.')],
+  game:{k:'pics',q:'Retrouve la bonne pièce.',items:[['uno','la carte Uno'],['led','la LED'],['bread','la platine'],['r220','la résistance'],['usb','le câble USB'],['wires','les fils']]},
+  quiz:[['Quelle pièce est le cerveau ?',['La carte Uno','La platine','La LED'],'La carte Uno lit ton programme et donne les ordres.'],['Comment reconnaît-on une LED ?',['Elle a deux pattes de longueurs différentes','Elle a plein de trous','Elle a des anneaux de couleur'],'Une patte longue, une patte courte.']]},
+ boucle:{w:0,key:'boucle',t:'L’électricité fait une boucle',story:'Ohm a besoin d’électricité pour vivre. Regarde comment elle se promène !',learn:'comprendre ce qu’est un circuit',
+  slides:[S3(()=>ILL.loop('ferme'),'Un circuit est une boucle','L’électricité part du +, traverse la LED et revient au −. Tant que la boucle est complète, la LED brille.'),
+   S3(()=>ILL.loop('ouvert'),'Un trou dans la boucle ?','Si un fil est mal enfoncé, la boucle est coupée. Plus rien ne passe : la LED s’éteint.'),
+   S3(()=>ILL.legs(),'La LED a un sens','L’électricité entre par la patte longue et sort par la patte courte. Dans l’autre sens, elle ne passe pas.'),
+   S3(()=>ILL.pipe(0),'Attention, trop de courant !','Imagine de l’eau dans un tuyau. Si elle arrive trop fort, la LED grille.'),
+   S3(()=>ILL.pipe(1),'La résistance protège','Elle serre le tuyau : le courant passe plus doucement. C’est pour ça que chaque LED a sa résistance.')],
+  game:{k:'which',q:'Dans quel dessin la LED s’allume-t-elle ?',rounds:[['ferme','ouvert'],['ferme','envers']]},
+  quiz:[['Un circuit ressemble à…',['Une boucle','Une ligne droite','Une étoile'],'Le courant part du + et revient au −.'],['Pourquoi mettre une résistance avec une LED ?',['Pour ne pas la griller','Pour la rendre bleue','Pour faire du bruit'],'Elle freine le courant.']]},
+ carte:{w:0,key:'carte',t:'La visite de la carte',story:'Regardons le cerveau d’Ohm de plus près. Prends ta carte en main et compare avec les dessins.',learn:'trouver les bonnes broches',
+  slides:[S3(()=>unoBig(),'La voici en entier','Tourne ta carte comme sur le dessin : la grosse prise USB à gauche. Il y a plein de noms, mais tu n’as besoin que de quelques-uns.'),
+   S3(()=>unoBig('usb'),'La prise USB','C’est ici que se branche le câble qui va vers l’ordinateur.'),
+   S3(()=>unoBig('num',1),'Les broches numérotées','Ces petits trous s’appellent des broches. Dans le jeu, « D13 » veut dire : le trou marqué 13 de cette rangée.'),
+   S3(()=>unoBig('power',1),'5V et GND','5V, c’est le +. GND, c’est le − : l’électricité revient toujours par là. Il y a plusieurs trous GND, ils sont tous pareils.'),
+   S3(()=>unoBig('ana',1),'De A0 à A5','Ces broches savent mesurer : la lumière, la chaleur… Tu t’en serviras plus tard.'),
+   S3(()=>unoBig('L'),'La petite LED « L »','Une mini-lampe déjà collée sur la carte. On l’allumera bientôt, sans aucun fil !')],
+  game:{k:'board',q:'Touche la bonne zone de la carte.',items:[['usb','la prise USB'],['p13','la broche 13'],['v5','le 5V (le +)'],['gnd','une broche GND (le −)'],['a0','la broche A0']]},
+  quiz:[['Que veut dire D13 ?',['Le trou marqué 13','13 fils','Le 13e programme'],'D pour « digital », c’est-à-dire numérique.'],['GND, c’est…',['Le −, le retour du courant','Le +','Un bouton'],'Tout circuit finit par revenir à GND.']]},
+ logiciel:{w:0,key:'logiciel',t:'Installe le logiciel',story:'Pour parler à Ohm, il te faut un cahier spécial sur l’ordinateur : le logiciel Arduino IDE. Il est gratuit.',learn:'installer Arduino IDE avec un adulte',
+  slides:[S3(()=>ILL.site(),'1. Va sur le site officiel','Avec un adulte, tape arduino.cc/en/software dans le navigateur. Choisis Windows ou macOS. Si le site propose un don, vous pouvez choisir « Just download » : c’est « seulement télécharger ».'),
+   S3(()=>dialog('Installation – Windows',['Ouvre le fichier téléchargé.','Puis clique sur :','« J’accepte », « Suivant »,','« Installer ».'],'Installer'),'2. Sous Windows','Ouvre le fichier téléchargé et suis les boutons. Si Windows demande d’installer un pilote, l’adulte accepte.'),
+   S3(()=>dialog('Installation – Mac',['Ouvre le fichier .dmg.','Glisse l’icône Arduino','dans « Applications ».'],'Terminé'),'2 bis. Sur un Mac','Choisis « Apple Silicon » ou « Intel » selon ton Mac (menu Pomme › À propos de ce Mac), puis glisse l’icône dans Applications.'),
+   S3(()=>ide(null,{board:'Sélectionner…',name:'Croquis'}),'3. Ouvre le logiciel','Voici à quoi il ressemble. S’il est en anglais : File › Preferences › Language, puis choisis « français ».'),
+   S3(()=>ide('edit',{board:'Sélectionner…',name:'Croquis'}),'La grande zone blanche','C’est là que s’écrivent les ordres. Un programme s’appelle ici un « croquis ».')],
+  game:{k:'order',q:'Remets les étapes dans l’ordre.',items:['Aller sur arduino.cc avec un adulte','Télécharger le logiciel','Installer le logiciel','Ouvrir le logiciel']},
+  trouble:[['Le Mac refuse d’ouvrir le logiciel','Un adulte peut aller dans Réglages Système › Confidentialité et sécurité, puis cliquer sur « Ouvrir quand même ».'],['Je ne trouve plus le logiciel','Cherche « Arduino » dans le menu Démarrer (Windows) ou dans Applications (Mac).']],
+  quiz:[['Où écrit-on les ordres ?',['Dans la grande zone du logiciel','Sur la carte, au stylo','Dans un e-mail'],'On les écrit dans le logiciel, puis on les envoie à la carte.'],['Comment s’appelle un programme Arduino ?',['Un croquis','Un dessin animé','Un gâteau'],'En anglais, on dit « sketch ».']]},
+ premier:{w:0,key:'premier',t:'Fais clignoter la carte',sim:'blink',story:'C’est le grand moment : tu vas réveiller la carte. Aucun fil à brancher, juste le câble USB !',learn:'envoyer un programme tout prêt',
+  slides:[S3(()=>ILL.plug(),'1. Branche la carte','Relie la carte à l’ordinateur avec le câble USB. Un petit voyant s’allume.'),
+   S3(()=>ide('file',{menu:'ex',board:'Sélectionner…',name:'Croquis'}),'2. Ouvre l’exemple Blink','Clique sur Fichier, puis Exemples, puis 01.Basics, puis Blink. « Blink » veut dire clignoter.'),
+   S3(()=>ide('board',{menu:'board',board:'Sélectionner…'}),'3. Choisis ta carte','Clique dans cette case et prends « Arduino Uno ». Le mot COM suivi d’un numéro est la prise de ton ordinateur. Le tien peut être différent.'),
+   S3(()=>ide('verif',{out:'Compilation terminée.'}),'4. Clique sur ✓ Vérifier','Le logiciel relit le programme et cherche les fautes.'),
+   S3(()=>ide('send',{out:'Téléversement terminé.'}),'5. Clique sur → Téléverser','Téléverser, c’est envoyer. Attends quelques secondes, jusqu’au message de fin.'),
+   S3(()=>unoBig('L'),'6. Regarde la LED « L »','Elle clignote : une seconde allumée, une seconde éteinte. Bravo, la carte t’obéit !')],
+  game:{k:'ide',q:'Touche le bon endroit dans le logiciel.',items:[['board','la case pour choisir la carte'],['verif','le bouton pour vérifier'],['send','le bouton pour envoyer à la carte'],['edit','l’endroit où s’écrit le programme']]},
+  trouble:[['Je ne vois pas ma carte dans la liste','Essaie un autre câble USB : certains servent seulement à recharger. Essaie aussi une autre prise. Sous Windows, un adulte peut mettre à jour le pilote dans le Gestionnaire de périphériques.'],['Le logiciel veut installer quelque chose','S’il parle de « Arduino AVR Boards », c’est normal : accepte. C’est ce qui lui apprend à parler à ta carte.'],['Un message rouge s’affiche','Vérifie que « Arduino Uno » est bien choisi, puis clique encore une fois sur →.']],
+  quiz:[['Quel bouton envoie le programme ?',['→','✓','La loupe'],'✓ vérifie, → envoie.'],['Que veut dire « Blink » ?',['Clignoter','Dormir','Brancher'],'Comme un clin d’œil !']]},
+ platine:{w:0,key:'platine',t:'La platine magique',story:'La platine cache des chemins secrets sous ses trous. Enfile tes lunettes à rayons X !',learn:'savoir quels trous sont reliés',
+  slides:[S3(()=>breadX(),'Des lettres et des numéros','Chaque trou a une adresse, comme à la bataille navale. « C5 » : lettre C, colonne 5. Attention au piège : le trou D10 de la platine n’est pas la broche D10 de la carte !'),
+   S3(()=>breadX('col'),'Rayons X : les groupes de 5','Regarde la bande verte foncée : A5, B5, C5, D5 et E5 sont reliés en secret. Deux pattes dans cette bande se touchent !'),
+   S3(()=>breadX('gap'),'La rainure sépare','Le vert et le bleu ne se touchent pas : la rainure du milieu coupe la colonne en deux.'),
+   S3(()=>breadX('rail'),'Les deux longues lignes','Le rail rouge (+) et le rail bleu (−) sont reliés sur toute leur longueur. Ils distribuent l’électricité partout.'),
+   S3(()=>ILL.insert(),'Enfonce bien !','La patte doit entrer d’environ un centimètre. Si ça bloque, redresse-la doucement, ne force pas.'),
+   S3(()=>ILL.unplug(),'La règle d’or','Débranche toujours le câble USB avant de toucher aux fils. Et ne relie jamais directement le + et le −.')],
+  game:{k:'holes',q:'Touche un trou relié à celui qui brille.'},trouble:[['Mon montage ne marche pas','Neuf fois sur dix, un fil est décalé d’un trou. Vérifie la lettre ET le numéro.']],
+  quiz:[['Lesquels sont reliés ?',['A5 et D5','E5 et F5','A5 et A6'],'Même numéro et même côté de la rainure.'],['Que fais-tu avant de déplacer un fil ?',['Je débranche l’USB','Je souffle dessus','Je vais plus vite'],'Tu te protèges et tu protèges la carte.']]},
+ res:{w:0,key:'res',t:'Le code des couleurs',story:'Dernière préparation ! Les résistances se ressemblent toutes… sauf leurs anneaux de couleur.',learn:'reconnaître la résistance de 220 Ω',
+  slides:[S3(()=>ILL.bands(),'Rouge, rouge, marron = 220','Mets l’anneau doré à droite. Lis de gauche à droite : 2, puis 2, puis un zéro. Cela fait 220.'),
+   S3(()=>ILL.one('r220'),'Ta meilleure amie','C’est celle-ci qu’on utilise avec les LED. L’unité s’écrit Ω et se dit « ohm », comme notre robot ! Une 330 Ω (orange, orange, marron) va aussi.'),
+   S3(()=>ILL.one('r10k'),'La 10 kΩ','Marron, noir, orange : 1, 0, puis trois zéros. Cela fait 10 000 Ω. « k » veut dire mille. Elle servira avec les boutons.')],
+  extra:'Certaines résistances ont 5 anneaux : trois chiffres, puis le nombre de zéros, puis la précision. Le doré indique une précision de 5 %, l’argenté 10 %.',
+  game:{k:'res',q:'Quelle est la valeur de cette résistance ?'},trouble:[['Je confonds les couleurs','Regarde sous une lumière blanche, ou demande à quelqu’un de comparer avec toi.']],
+  quiz:[['Quelle résistance va avec une LED ?',['Rouge, rouge, marron','Marron, noir, orange','N’importe laquelle'],'C’est la 220 Ω.'],['Que fait une résistance ?',['Elle freine le courant','Elle fabrique du courant','Elle fait du bruit'],'Elle protège les autres pièces.']]},
+ alim:{w:6,key:'alim',t:'La boîte à énergie',story:'Le ventilateur d’Ohm demande beaucoup d’énergie. Un petit module va aider la carte.',learn:'utiliser le module d’alimentation sans danger',
+  slides:[S3(()=>ILL.one('psu'),'Le module d’alimentation','Il donne de l’électricité à la platine quand la carte Uno n’en a pas assez.'),
+   S3(()=>ILL.psurail(),'Il se pose au bout de la platine','Ses pattes entrent dans les rails. Les petits cavaliers jaunes choisissent 3,3 V ou 5 V, séparément de chaque côté.'),
+   S3(()=>ILL.psuok(),'Une seule source à la fois','Prise ronde (adaptateur de 6,5 à 9 V, ou pile 9 V) OU prise USB. Jamais les deux !'),
+   S3(()=>ILL.one('adapt'),'Le bon adaptateur','Jamais de chargeur d’ordinateur portable : ses 19 V détruiraient le module. Tiède, c’est normal. Brûlant : on débranche.')],
+  game:{k:'tf',q:'Danger ou pas danger ?',items:[['Brancher l’USB et la prise ronde en même temps',true],['Utiliser une pile 9 V sur la prise ronde',false],['Utiliser un chargeur d’ordinateur de 19 V',true],['Mettre le cavalier sur 5 V avant d’allumer',false],['Relier le rail + au rail −',true]]},
+  trouble:[['Le voyant ne s’allume pas','Appuie sur l’interrupteur du module et vérifie que l’adaptateur est bien enfoncé.']],
+  quiz:[['Combien de sources d’énergie à la fois ?',['Une seule','Deux','Le plus possible'],'Une seule source, toujours.'],['À quoi servent les cavaliers ?',['Choisir 3,3 V ou 5 V','Décorer','Changer la couleur des LED'],'Ils règlent la tension envoyée dans les rails.']]}
+};
+{const real=MISSIONS.filter(m=>m.id);real.forEach(m=>m.key='n'+m.id);const i27=real.findIndex(m=>m.id===27),{alim,...pre}=CAMP;
+ MISSIONS.length=0;MISSIONS.push(...Object.values(pre),...real.slice(0,i27),alim,...real.slice(i27));}
+const byId=n=>MISSIONS.find(m=>m.id===n);
+byId(1).slides=[S3(()=>ILL.path(),'Le voyage du courant','Il sort de la broche 13, traverse la LED, puis la résistance, et rentre par GND. C’est notre boucle !'),
+ S3(()=>ILL.legs(),'Cherche la patte longue','Elle va du côté de la broche 13. La courte va du côté de GND.'),
+ S3(()=>ILL.insert(),'On plante, on ne plie pas trop','Écarte un peu les pattes, puis enfonce-les dans deux trous voisins.'),
+ S3(()=>ILL.unplug(),'Câble débranché ?','Vérifie. On le rebranchera à la fin, quand tout sera en place.')];
+/* Lecture du programme ligne par ligne : [première, dernière, texte] */
+byId(1).walk=[[0,0,'On donne le nom « led » au nombre 13. Ce sera plus facile à lire.'],[2,2,'setup veut dire « préparation ». Ce qui suit, entre les accolades { }, est fait une seule fois, au démarrage.'],[3,3,'On prévient la carte : la broche 13 va envoyer du courant. OUTPUT veut dire « sortie ».'],[6,6,'loop veut dire « boucle ». Tout ce qui est dedans recommence sans arrêt.'],[7,7,'HIGH : on envoie du courant. La LED s’allume !'],[8,8,'On attend 1000 millièmes de seconde, donc une seconde.'],[9,9,'Et là, il faut l’éteindre…'],[10,10,'On attend encore une seconde, puis la boucle repart au début.']];
+byId(2).walk=[[0,1,'Deux nombres à retenir : on commence à la broche 2, et il y a 6 LED.'],[4,6,'« for » répète. i vaut 2, puis 3, puis 4… Chaque broche devient une sortie, sans l’écrire six fois.'],[10,13,'Une par une, les LED s’éteignent.'],[14,17,'Puis, une par une, elles se rallument.']];
+byId(3).walk=[[0,2,'On donne un nom à chaque lampe.'],[4,8,'Les trois broches envoient du courant.'],[11,13,'Le vert s’allume 5 secondes, puis s’éteint.'],[15,20,'Le jaune clignote plusieurs fois, grâce à la boucle « for ».'],[22,25,'Le rouge s’allume 5 secondes. Ensuite, tout recommence.']];
+const sendSlides=()=>[S3(()=>ILL.plug(),'1. Rebranche la carte','Ton montage est vérifié ? Rebranche le câble USB.'),
+ S3(()=>ide('file',{empty:1,name:'Croquis'}),'2. Ouvre une page neuve','Clique sur Fichier, puis Nouveau croquis. Efface tout ce qui est déjà écrit.'),
+ S3(()=>ide('edit',{name:'Croquis',code:['int led = 13;','void setup() {','  pinMode(led, OUTPUT);','}','…']}),'3. Colle ton programme','Reviens ici pour cliquer sur « Copier le programme ». Puis, dans la zone blanche, appuie sur Ctrl et V en même temps (Cmd et V sur Mac).'),
+ S3(()=>ide('board',{name:'Croquis'}),'4. Vérifie la carte choisie','« Arduino Uno » doit être écrit dans cette case.'),
+ S3(()=>ide('send',{name:'Croquis',out:'Téléversement terminé.'}),'5. Clique sur →','Attends le message de fin. Si le logiciel veut enregistrer le croquis, donne-lui un nom et accepte.')];
+
+/* « Comment ça marche ? » : le principe de chaque mission en images. */
+const lampe=(x,y,c,on,r=16)=>(on?ci(x,y,r*1.7,c,'opacity=".35"'):'')+ci(x,y,r,on?c:'#c9d2cd','stroke="#17302b" stroke-width="2.5"');
+const onde=(x,y,n,c='#c25e00',s=1)=>[...Array(n)].map((_,i)=>pa(`M${x+i*16*s} ${y-12-i*9}q${10} ${12+i*9} 0 ${24+i*18}`,c,4)).join('');
+const flow=(...a)=>scene(a.map(([k,l],i)=>at(8+i*160,62,1.15,k)+l.split('|').map((t,j)=>tx(77+i*160,200+j*24,t,18)).join('')+(i<a.length-1?arrow(146+i*160,114,170+i*160,114):'')).join(''),a.map(x=>x[1].replace('|',' ')).join(', puis '));
+const sinus=(x,y,w,n,h)=>{let d=`M${x} ${y}`;for(let i=0;i<n;i++){const l=w/n;d+=`q${l/4} ${-h} ${l/2} 0t${l/2} 0`}return pa(d,'#c25e00',5)};
+const soleil=(x,y)=>ci(x,y,24,'#ffc53d')+[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return pa(`M${x+33*Math.cos(a)} ${y+33*Math.sin(a)}L${x+45*Math.cos(a)} ${y+45*Math.sin(a)}`,'#ffc53d',5)}).join('');
+const lune=(x,y)=>rc(x-44,y-44,88,88,'#17302b',14)+`<path d="M${x+8} ${y-28}a28 28 0 1 0 20 40a23 23 0 0 1 -20 -40z" fill="#ffe9a8"/>`;
+const seg7=(x,y,z,on)=>{const S={A:[10,0,40,9],B:[50,9,9,41],C:[50,59,9,41],D:[10,100,40,9],E:[1,59,9,41],F:[1,9,9,41],G:[10,50,40,9]};return`<g transform="translate(${x} ${y}) scale(${z})">${Object.entries(S).map(([k,[a,b,w,h]])=>rc(a,b,w,h,on.includes(k)?'#ff5a4d':'#46534f',4)).join('')}</g>`};
+const cadran=(x,y,a,t)=>ci(x,y,38,'#2f6fde')+`<g transform="rotate(${a} ${x} ${y})">${pa(`M${x} ${y}V${y-28}`,'#fff',7)}</g>`+tx(x,y+68,t,20);
+const doigt=(x,y)=>`<path d="M${x-13} ${y-70}h26v52a13 13 0 0 1 -26 0z" fill="#e9b48c" stroke="#a5673c" stroke-width="2.5"/>`;
+const HOW={
+2:[S3(()=>scene([2,3,4,5,6,7].map((n,i)=>lampe(60+i*72,112,'#e5383b',i<4)+tx(60+i*72,172,n,24)).join('')+arrow(60,214,420,214)+tx(240,50,'i = 2, puis 3, puis 4…',22),'Six LED numérotées de 2 à 7 qui s’allument à la suite'),'La boucle « for » compte','La carte compte 2, 3, 4… À chaque nombre, elle s’occupe de la LED qui porte ce numéro. Tu écris l’ordre une seule fois !'),
+ S3(()=>flow(['uno','Elle compte'],['r220','On protège|chaque LED'],['led','Une par une']),'Six fois le même circuit','Chaque LED a son fil, sa résistance et son retour au −. Tu construis six petites boucles identiques.')],
+3:[S3(()=>scene([['1. Vert','#2fa84f',0],['2. Jaune','#f2b705',1],['3. Rouge','#e5383b',2]].map(([t,c,k])=>rc(38+k*145,34,76,166,'#17302b',14)+['#e5383b','#f2b705','#2fa84f'].map((d,j)=>lampe(76+k*145,64+j*52,d,d===c,17)).join('')+tx(76+k*145,235,t,20)+(k<2?arrow(122+k*145,116,170+k*145,116):'')).join(''),'Le feu passe au vert, au jaune puis au rouge'),'Un programme se lit de haut en bas','La carte fait la première ligne, puis la deuxième, puis la troisième. Tout en bas, elle remonte et recommence.')],
+4:[S3(()=>scene(cadran(85,110,-130,'0')+cadran(240,110,0,'environ 512')+cadran(395,110,130,'1023')+tx(240,240,'Tu tournes, le nombre change',21),'Le bouton tourné à gauche donne 0, au milieu 512, à droite 1023'),'Un bouton qui donne un nombre','Comme le volume d’une radio. À fond d’un côté, la carte lit 0. À fond de l’autre, elle lit 1023.'),
+ S3(()=>flow(['pot','Tu tournes'],['uno','Elle mesure|en A0'],['led','Elle clignote|plus ou moins vite']),'Qui parle à qui ?','Le potentiomètre envoie sa mesure à la broche A0. La carte s’en sert comme temps d’attente.')],
+5:[S3(()=>scene(tx(120,40,'Relâché',21)+tx(360,40,'Appuyé',21)+pa('M30 130H90M150 130H210M90 130L142 96','#17302b',7)+ci(90,130,8,'#c25e00')+ci(150,130,8,'#c25e00')+pa('M270 130H450','#c25e00',7)+ci(330,130,8,'#c25e00')+ci(390,130,8,'#c25e00')+doigt(360,122)+tx(120,200,'la carte lit 0',21)+tx(360,200,'la carte lit 1',21,'#14522f'),'Bouton relâché : chemin ouvert, 0. Bouton appuyé : chemin fermé, 1'),'Un pont que l’on ferme','Bouton relâché : le pont est levé, rien ne passe. Tu appuies : le pont se ferme et le courant arrive à la carte.'),
+ S3(()=>scene(at(10,60,1.5,'r10k')+arrow(205,128,262,128)+tx(360,110,'Sans appui',21)+tx(360,138,'→ 0, bien net',21)+tx(240,235,'Elle ramène la broche vers le −',21),'La résistance de 10 kilo-ohms ramène la broche à zéro'),'Pourquoi la grosse résistance ?','Quand personne n’appuie, la broche hésite entre 0 et 1. La 10 kΩ la ramène doucement à 0.')],
+6:[S3(()=>scene([[12,'faible',.3],[30,'moyenne',.65],[48,'forte',1]].map(([w,t,o],i)=>{let d=`M24 ${70+i*76}`;for(let k=0;k<4;k++)d+=`v-34h${w}v34h${60-w}`;return pa(d,'#c25e00',5)+arrow(276,54+i*76,316,54+i*76)+ci(356,54+i*76,26,'#ffc53d',`opacity="${o}"`)+ci(356,54+i*76,26,'none','stroke="#17302b" stroke-width="2.5"')+tx(392,61+i*76,t,18,'#17302b','start')}).join(''),'Plus la LED reste allumée longtemps à chaque clignotement, plus la lumière semble forte'),'Clignoter très, très vite','La LED s’allume et s’éteint des centaines de fois par seconde. Ton œil ne voit pas clignoter : il voit une lumière faible ou forte.')],
+7:[S3(()=>scene(rc(150,20,180,64,'#0b7f85',10)+tx(240,60,'bravo()',24,'#fff')+[0,1,2].map(i=>arrow(190+i*50,92,90+i*150,150)+at(35+i*150,146,.9,'led')).join('')+tx(240,255,'une recette, appelée quand on veut',19),'Une fonction est écrite une fois et utilisée plusieurs fois'),'Une fonction, c’est une recette','Tu écris la recette une seule fois et tu lui donnes un nom. Ensuite, il suffit de dire son nom pour la refaire.'),
+ S3(()=>flow(['btn','Qui appuie|en premier ?'],['uno','Elle surveille|les boutons'],['led','La LED du|gagnant s’allume']),'Le plus rapide gagne','La carte regarde les boutons des milliers de fois par seconde. Prends ton temps pour ce montage : il est long, mais il répète toujours le même morceau.')],
+8:[S3(()=>scene(at(60,50,1.8,'buz')+onde(296,118,5,'#c25e00',1.6)+tx(240,250,'courant = biiip !',22),'Le buzzer sonne quand il reçoit du courant'),'Il sonne tout seul','Dans le buzzer actif, une petite plaque tremble très vite. Elle fait trembler l’air, et l’air arrive jusqu’à tes oreilles.')],
+9:[S3(()=>scene(tx(70,80,'Grave',21)+sinus(130,74,320,3,56)+tx(70,190,'Aigu',21)+sinus(130,184,320,11,56),'Une onde lente donne un son grave, une onde rapide donne un son aigu'),'Lent ou rapide ?','Un son est un tremblement. S’il tremble lentement, il est grave. S’il tremble vite, il est aigu. Les hertz (Hz) comptent les tremblements en une seconde.')],
+10:[S3(()=>svg(480,270,rc(0,0,480,270,'#10211d',0)+`<g style="mix-blend-mode:screen">${ci(205,105,75,'#f00')}</g><g style="mix-blend-mode:screen">${ci(275,105,75,'#0f0')}</g><g style="mix-blend-mode:screen">${ci(240,165,75,'#00f')}</g>`+tx(90,60,'Rouge',20,'#fff')+tx(390,60,'Vert',20,'#fff')+tx(370,232,'Bleu',20,'#fff'),'Rouge, vert et bleu se mélangent : jaune, violet, turquoise et blanc'),'Mélanger de la lumière','Rouge + vert = jaune. Rouge + bleu = violet. Vert + bleu = turquoise. Et les trois ensemble font du blanc !'),
+ S3(()=>scene([['Rouge','#e5383b',255],['Vert','#2fa84f',255],['Bleu','#2f6fde',0]].map(([t,c,v],i)=>tx(30,72+i*56,t,20,'#17302b','start')+rc(110,54+i*56,200,24,'#c9d2cd',12)+(v?rc(110,54+i*56,200,24,c,12):'')+tx(345,73+i*56,v,20)).join('')+lampe(420,118,'#ffe100',1,24)+tx(240,248,'255 = à fond, 0 = éteint',20),'Rouge 255, vert 255, bleu 0 donne du jaune'),'Trois réglages','Chaque couleur a son nombre, de 0 (éteinte) à 255 (à fond). La carte règle les trois.')],
+11:[S3(()=>scene(soleil(70,75)+at(110,30,1.1,'ldr')+arrow(255,78,300,78)+tx(385,84,'grand nombre',19)+lune(70,195)+at(110,150,1.1,'ldr')+arrow(255,198,300,198)+tx(385,204,'petit nombre',19),'Beaucoup de lumière : grand nombre. Peu de lumière : petit nombre'),'Un œil électronique','En pleine lumière, la photorésistance laisse passer beaucoup de courant. Dans le noir, elle le bloque.'),
+ S3(()=>flow(['ldr','Elle voit|la lumière'],['uno','Elle calcule|la note'],['buz','Aigu ou grave']),'Ta main devient un musicien','Tu fais de l’ombre, le nombre change, la note change.')],
+12:[S3(()=>{const tube=(on)=>rc(-32,-80,64,110,'#eadfc0',10,'stroke="#a98c55" stroke-width="4"')+pa('M-14 60V22M14 60V22',G,6)+(on?ci(0,6,19,'#8d9692','stroke="#333" stroke-width="2"'):ci(10,-56,19,'#8d9692','stroke="#333" stroke-width="2"'));return scene(`<g transform="translate(120 110)">${tube(1)}</g><g transform="translate(330 120) rotate(125)">${tube(0)}</g>`+tx(120,215,'Debout : ça passe',20,'#14522f')+tx(350,215,'Penché : coupé',20,'#a11d23'),'Debout, la bille touche les deux contacts. Penché, elle s’en éloigne')},'Une bille qui roule','Debout, la bille tombe sur les deux contacts : elle ferme le pont. Penché, elle roule plus loin : le pont s’ouvre.')],
+13:[S3(()=>scene([1,1,1,0,0,0,0,0].map((v,i)=>rc(26+i*54,60,46,40,v?'#ffc53d':'#c9d2cd',6,'stroke="#17302b" stroke-width="2.5"')+tx(49+i*54,88,v,23)+ci(38+i*54,106,6,'#17302b')+ci(60+i*54,106,6,'#17302b')+arrow(49+i*54,124,49+i*54,164)+lampe(49+i*54,196,'#e5383b',v,14)).join('')+tx(240,38,'Un train de 8 wagons',22)+tx(240,252,'1 = allumée, 0 = éteinte',20),'Huit valeurs 0 ou 1 commandent huit LED'),'Le train des ordres','La carte envoie huit petits ordres, l’un derrière l’autre. Quand le train est complet, la puce les montre tous d’un coup sur les huit LED.'),
+ S3(()=>flow(['uno','3 fils|seulement'],['chip','Elle range|les 8 ordres'],['led','8 LED']),'Économiser des fils','Sans la puce, il faudrait huit broches. Avec elle, trois suffisent ! Ce montage est long : fais une pause quand tu veux.')],
+14:[S3(()=>scene(seg7(55,36,1.7,'ABCDEFG')+[['A',106,30],['B',170,88],['C',170,172],['D',106,244],['E',40,172],['F',40,88],['G',106,112]].map(([l,x,y])=>tx(x,y,l,20)).join('')+seg7(235,70,.95,'BC')+seg7(315,70,.95,'ABCDG')+seg7(395,70,.95,'ABC')+tx(264,212,'1',24)+tx(344,212,'3',24)+tx(424,212,'7',24),'Sept bâtonnets nommés de A à G dessinent les chiffres'),'Sept bâtonnets','Chaque bâtonnet est une LED. Allume B et C : tu vois un 1. Ajoute A : c’est un 7 !')],
+15:[S3(()=>scene([0,1,2].map(r=>[0,1,2,3].map(i=>rc(20+i*52,20+r*62,46,54,'#1d2523',5)+(i===r?tx(43+i*52,60+r*62,i+1,36,'#ff5a4d'):'')).join('')).join('')+tx(124,242,'un seul à la fois…',19)+arrow(238,112,282,112)+rc(296,76,170,74,'#1d2523',6)+tx(381,130,'1234',52,'#ff5a4d')+tx(381,190,'ton œil voit tout !',19),'Les chiffres s’allument un par un très vite, on croit les voir ensemble'),'Une illusion d’optique','La carte allume un seul chiffre à la fois, mais elle passe de l’un à l’autre si vite que ton œil les voit tous. Comme les images d’un dessin animé !')],
+16:[S3(()=>scene([[0,'0°'],[90,'90°'],[180,'180°']].map(([a,t],i)=>rc(48+i*145,120,94,66,'#2f6fde',8)+ci(95+i*145,120,14,'#e8ecea')+`<g transform="rotate(${-a} ${95+i*145} 120)">${pa(`M${95+i*145} 120h52`,'#17302b',14)}${pa(`M${95+i*145} 120h52`,'#fff',9)}</g>`+tx(95+i*145,226,t,24)).join(''),'Le bras à 0, 90 et 180 degrés'),'Un bras obéissant','Un moteur normal tourne sans s’arrêter. Le servomoteur, lui, va à l’angle demandé et y reste.')],
+17:[S3(()=>flow(['pot','Tu tournes'],['uno','0 à 1023|devient 0 à 180'],['servo','Le bras suit']),'La carte traduit','Le bouton donne un nombre de 0 à 1023. Le bras veut un angle de 0 à 180. La carte fait la conversion entre les deux.')],
+18:[S3(()=>scene(ci(130,130,94,'#b9c2c0')+[...Array(24)].map((_,i)=>`<g transform="rotate(${i*15} 130 130)">${pa('M130 42v12','#17302b',i?3:6)}</g>`).join('')+pa('M130 130V62','#c25e00',9)+ci(130,130,12,'#17302b')+tx(355,100,'2048 petits pas',25)+tx(355,136,'= un tour complet',22),'Le moteur avance pas à pas, 2048 pas font un tour'),'Avancer cran par cran','Comme l’aiguille d’une montre qui saute de seconde en seconde. La carte compte les pas et sait toujours où elle en est.'),
+ S3(()=>flow(['uno','Elle donne|les ordres'],['step','La carte verte|donne la force'],['step','Le moteur|avance']),'La carte verte fait le costaud','Le moteur demande plus de force que la carte Uno n’en a. La petite carte verte se met entre les deux.')],
+19:[S3(()=>flow(['pot','Tu tournes'],['uno','Elle choisit|la vitesse'],['step','Lent ou rapide']),'L’accélérateur','Plus tu tournes, plus les pas se suivent vite. Tout en bas, le moteur se repose.')],
+20:[S3(()=>scene(at(4,70,1.2,'sonar')+onde(160,95,4,'#c25e00',1.7)+rc(390,40,48,150,'#8a5a35',4)+arrow(160,58,374,58)+arrow(374,178,160,178)+tx(265,46,'cri',20)+tx(265,206,'écho',20)+tx(240,246,'long voyage = objet loin',21),'Le capteur envoie un cri, l’obstacle renvoie l’écho'),'Crier et écouter l’écho','Une partie crie, l’autre écoute. La carte chronomètre l’aller-retour du son et calcule la distance. Les chauves-souris font pareil !')],
+21:[S3(()=>scene(rc(40,40,70,160,'#222b29',12)+[0,1,2,3].map(j=>[0,1,2].map(i=>ci(58+i*17,82+j*26,6,'#c9d2cd')).join('')).join('')+ci(75,56,6,'#e5383b')+[...Array(6)].map((_,i)=>pa(`M${128+i*36} 100h${i%2?10:24}`,'#c2185b',7)).join('')+at(335,48,1.2,'ir')+tx(235,76,'éclairs invisibles',18)+tx(240,242,'une touche = un code',21),'La télécommande envoie des éclairs invisibles au récepteur'),'Du morse avec de la lumière','La télécommande envoie des éclairs invisibles, courts ou longs. Chaque touche a son message secret, et le récepteur le lit.')],
+22:[S3(()=>scene(rc(80,40,26,130,'#fff',13,'stroke="#17302b" stroke-width="3"')+ci(93,184,24,'#e5383b')+rc(87,90,12,90,'#e5383b',6)+tx(93,240,'chaleur',20)+at(178,60,1.1,'dht')+`<path d="M385 60C385 60 340 122 340 150a45 45 0 0 0 90 0C430 122 385 60 385 60z" fill="#2f6fde"/>`+tx(385,240,'eau dans l’air',20)+arrow(176,120,134,120)+arrow(302,120,336,120),'Le capteur mesure la chaleur et l’eau dans l’air'),'Deux capteurs en un','L’air contient de l’eau invisible : c’est l’humidité. Quand tu souffles dessus, tu ajoutes de la chaleur et de l’eau.')],
+23:[S3(()=>scene(rc(20,40,440,130,'#1f7a4a',10)+[0,1].map(j=>[...Array(16)].map((_,i)=>rc(34+i*26,58+j*48,23,40,'#a9c934',2)+tx(45.5+i*26,87+j*48,('BONJOUR         JE SUIS OHM')[j*16+i]||'',22,'#1b2a05')).join('')).join('')+tx(240,216,'16 cases, 2 lignes',22)+tx(240,244,'on compte à partir de 0',19),'Un écran de deux lignes de seize cases'),'Une lettre par case','L’écran est comme un cahier de deux lignes. Pour écrire, on dit la case, puis le texte. Attention : la première case porte le numéro 0 !'),
+ S3(()=>flow(['uno','Elle envoie|le texte'],['lcd','Il l’affiche'],['pot','Il règle|le contraste']),'Si tu ne vois rien…','…tourne doucement le potentiomètre : les lettres apparaissent.')],
+24:[S3(()=>scene([[20,'un peu'],[60,'moyen'],[100,'beaucoup']].map(([h,t],i)=>rc(40+i*145,62,110,140,'#fff',6,'stroke="#17302b" stroke-width="3"')+rc(43+i*145,199-h,104,h,'#6db3ec',2)+at(35+i*145,72,1,'water')+rc(43+i*145,199-h,104,h,'#6db3ec',2,'opacity=".45"')+tx(95+i*145,234,t,20)).join('')+tx(240,38,'Plus d’eau, plus grand nombre',21),'Plus le capteur est dans l’eau, plus le nombre est grand'),'L’eau fait un pont','L’eau relie les lignes brillantes entre elles. Plus elle en touche, plus le courant passe. Ne mouille que ces lignes, jamais le haut du capteur.')],
+25:[S3(()=>scene(ci(240,130,60,'#3f4b47')+ci(240,130,34,'#111')+arrow(170,130,96,130)+arrow(310,130,384,130)+arrow(240,62,240,22)+arrow(240,198,240,238)+tx(50,137,'X',28)+tx(430,137,'X',28)+tx(275,38,'Y',28)+tx(275,244,'Y',28)+tx(400,215,'au repos : 512',19),'Le joystick mesure deux directions, X et Y'),'Deux boutons qui tournent, cachés','Gauche-droite fait tourner le premier, haut-bas fait tourner le second. Avec deux nombres, la carte connaît la position du manche.')],
+26:[S3(()=>scene(tx(34,110,'Froid',22,'#1d4fa8')+at(40,60,1.2,'therm')+tx(110,212,'petit nombre',20)+tx(440,110,'Chaud',22,'#a11d23')+at(290,60,1.2,'therm')+doigt(328,122)+doigt(395,122)+tx(360,212,'grand nombre',20)+arrow(200,116,264,116),'Quand la perle chauffe, le nombre monte'),'Une perle sensible','La chaleur de tes doigts ouvre le passage au courant. La carte voit le nombre monter.')],
+27:[S3(()=>scene([0,1].map(k=>`<g transform="translate(${k*240} 0)">${at(50,60,1.2,'motor')}${tx(150,46,k?'− / +':'+ / −',22)}${pa(k?'M40 72C24 100 24 130 40 158M40 158l-15-6M40 158l2-16':'M40 158C24 130 24 100 40 72M40 72l-15 6M40 72l2 16','#c25e00',5)}${tx(120,216,k?'l’autre sens':'un sens',21)}</g>`).join(''),'Si on échange les deux fils, le moteur tourne dans l’autre sens'),'Il tourne dès qu’il a du courant','Si tu échanges ses deux fils, l’hélice tourne dans l’autre sens. C’est tout, pas besoin de programme !'),
+ S3(()=>flow(['adapt','La source'],['psu','Le module|règle à 5 V'],['motor','L’hélice|tourne']),'Pourquoi pas la carte Uno ?','Le moteur a trop faim : il pourrait abîmer la carte. Le module lui donne l’énergie à sa place.')],
+28:[S3(()=>scene(rc(120,176,240,52,'#235b8f',8)+ci(240,202,17,'none','stroke="#fff" stroke-width="4"')+rc(100,154,280,9,'#fff',2,'stroke="#8d9692"')+doigt(240,150)+tx(420,166,'papier',18)+tx(110,100,'Doigt posé',21)+tx(110,128,'= 1',24,'#14522f'),'Le capteur sent le doigt à travers le papier'),'Il sent ton corps','Ton corps change un tout petit peu l’électricité autour du capteur. Même à travers du papier, il s’en aperçoit !')],
+29:[S3(()=>scene([0,1,2,3].map(j=>[0,1,2,3].map(i=>rc(150+i*52,40+j*48,44,40,j===1&&i===2?'#ffc53d':j===1||i===2?'#ffe9b0':'#c9d2cd',5)+tx(172+i*52,68+j*48,['123A','456B','789C','*0#D'][j][i],21)).join('')+tx(120,68+j*48,'L'+(j+1),20)).join('')+[0,1,2,3].map(i=>tx(172+i*52,28,'C'+(i+1),20)).join('')+tx(240,256,'ligne L2 + colonne C3 = 6',21),'La touche 6 est au croisement de la ligne 2 et de la colonne 3'),'La bataille navale','Chaque touche est au croisement d’une ligne et d’une colonne. Tu appuies sur 6 : la carte trouve L2 et C3.')]
+};
+for(const k in HOW)byId(+k).slides=HOW[k];
+/* La toute première préparation : ce qu'il faut, et comment on joue. */
+const table=()=>scene(rc(20,196,440,16,'#8a5a35',4)+rc(50,212,16,50,'#8a5a35',0)+rc(414,212,16,50,'#8a5a35',0)+pc(40,102,1)+at(180,96,1.15,'uno')+rc(330,120,110,76,'#c98f5a',6)+tx(385,166,'KIT',28,'#6d4323'),'Un ordinateur, la carte et la boîte du kit sur une table');
+const suite=()=>scene([['1','Je regarde'],['2','Je construis'],['3','Je teste']].map(([n,t],i)=>ci(82+i*158,104,50,['#ffc53d','#f3c78f','#8ff0b0'][i],'stroke="#17302b" stroke-width="3"')+tx(82+i*158,121,n,48)+tx(82+i*158,196,t,21)+(i<2?arrow(140+i*158,104,182+i*158,104):'')).join(''),'Je regarde, je construis, je teste');
+const personnes=()=>scene(`<g transform="translate(170 40) scale(5.6)" fill="#17302b"><circle cx="9" cy="5" r="4"/><path d="M2 23v-7a7 7 0 0 1 14 0v7z"/><circle cx="20" cy="11" r="3" fill="#c25e00"/><path d="M17.500 23v-5.500a3.500 3.500 0 0 1 7 1V23z" fill="#c25e00"/></g>`+tx(240,230,'Repère orange : à deux !',22),'Un adulte et un enfant');
+const notice=()=>scene(rc(14,18,130,104,'#dcecfb',6,'stroke="#17302b" stroke-width="3"')+at(26,20,.85,'led')+tx(78,114,'1 ×',19)+tx(40,188,'3',58)+rc(168,40,292,200,'#f0f1ea',8,'stroke="#bfc4b5" stroke-width="2"')+[0,1,2,3,4].map(j=>[...Array(13)].map((_,i)=>rc(186+i*20.500,120+j*24,6,6,'#7f8a85',1)).join('')).join('')+`<g opacity=".32">${pa('M190 220C200 150 230 150 248 172','#e07b00',6)}${at(330,150,.75,'r220')}</g>`+at(250,68,1.05,'led')+arrow(313,20,313,62),'Une étape de notice : encadré des pièces, numéro, et la pièce nouvelle en couleurs');
+CAMP.pret={w:0,key:'pret',t:'Avant de commencer',story:'Bip… bip… Bonjour ! Je suis Ohm. Je suis en panne, et j’ai besoin de toi. Tu n’as jamais fait d’électronique ? Aucun souci, moi non plus je ne savais rien au début.',learn:'savoir ce qu’il te faut et comment on joue',
+ slides:[S3(table,'Ce qu’il te faut','Ton kit, un ordinateur avec une prise USB, et une table sèche et bien éclairée. C’est tout !'),
+  S3(()=>scene(tx(240,70,'Je n’y connais rien !',28)+arrow(240,92,240,136)+tx(240,182,'Parfait.',34,'#14522f')+tx(240,222,'Tu dois juste savoir lire et compter.',20),'Pas besoin de connaissances'),'Ce que tu dois savoir','Rien de spécial ! Tous les mots nouveaux seront expliqués. Si tu oublies quelque chose, tu peux revenir en arrière quand tu veux.'),
+  S3(personnes,'Quand appeler un adulte ?','Repère orange : un adulte doit être avec toi. Repère bleu : demande-lui de jeter un œil.'),
+  S3(suite,'Une mission, trois temps','D’abord tu regardes comment ça marche. Ensuite tu construis. Enfin tu testes, et tu gagnes des étoiles.'),
+  S3(notice,'Les montages se lisent comme une notice de briques','En haut, les pièces à prendre. En gros, le numéro de l’étape. Sur le dessin, seule la nouvelle pièce est en couleurs vives.')],
+ game:{k:'order',q:'Dans quel ordre se passe une mission ?',items:['Je regarde comment ça marche','Je prends les pièces de l’étape','Je les pose au bon endroit','Je teste']},
+ quiz:[['Que veut dire le repère orange ?',['Un adulte doit être avec toi','La mission est facile','Il faut une orange'],'On appelle un adulte avant de commencer.'],['Sur le dessin, quelle pièce dois-tu poser ?',['Celle en couleurs vives','Celles qui sont pâles','Toutes d’un coup'],'Les pièces pâles sont déjà posées.']]};
+MISSIONS.unshift(CAMP.pret);
+
+/* Petites simulations : une par mission. Les minuteries sont arrêtées quand on quitte l'écran. */
+let timers=[],audio=null,osc=null;
+const every=(f,ms)=>{const t=setInterval(f,ms);timers.push(()=>clearInterval(t));f()};
+const loopSeq=(fn)=>{let dead=false;timers.push(()=>dead=true);const wait=ms=>new Promise((r,j)=>setTimeout(()=>dead?j():r(),ms));(async()=>{try{while(true)await fn(wait)}catch(e){if(e)console.error(e)}})()};
+function stopAll(){timers.forEach(f=>f());timers=[];quiet()}
+function quiet(){if(osc){osc.stop();osc=null}}
+function beep(f){audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();if(!osc){osc=audio.createOscillator();osc.type='square';const g=audio.createGain();g.gain.value=.035;osc.connect(g).connect(audio.destination);osc.start()}osc.frequency.value=f}
+const led=(c='#ff4040',id='')=>`<div class="ld" ${id?`data-l="${id}"`:''} style="--c:${c}"></div>`;
+const LC={red:'#ff4040',yellow:'#ffd02e',green:'#3ddc68'};
+const rng=(l,v=512,max=1023,min=0)=>`<label>${l}<input type="range" min="${min}" max="${max}" value="${v}"></label>`;
+const ser=()=>`<div class="ser" aria-label="Moniteur série"></div>`;
+function seg(n){const P={A:'20,8 60,8',B:'64,12 64,50',C:'64,58 64,96',D:'20,100 60,100',E:'16,58 16,96',F:'16,12 16,50',G:'20,54 60,54'},on=['ABCDEF','BC','ABGED','ABGCD','FGBC','AFGCD','AFGECD','ABC','ABCDEFG','ABCDFG'][n];
+ return `<svg viewBox="0 0 80 108" width="64">${Object.entries(P).map(([k,p])=>`<polyline points="${p}" fill="none" stroke="${on.includes(k)?'#ff4a3d':'#24423b'}" stroke-width="10" stroke-linecap="round"/>`).join('')}</svg>`}
+const dial=(c='#f3c78f')=>`<svg viewBox="0 0 140 140" width="140"><circle cx="70" cy="70" r="60" fill="#1c3a34"/><g data-a><rect x="65" y="14" width="10" height="60" rx="5" fill="${c}"/></g><circle cx="70" cy="70" r="11" fill="#fff"/></svg>`;
+function sim(k,el){const $=s=>el.querySelector(s),$$=s=>[...el.querySelectorAll(s)],set=(e,o)=>e.style.setProperty('--o',o?(o===true?1:.16+o*.84):.16);
+ const log=(s)=>{const e=$('.ser');e.textContent=(e.textContent+'\n'+s).split('\n').slice(-6).join('\n')},rot=d=>$('[data-a]').setAttribute('transform',`rotate(${d} 70 70)`),val=(i=0)=>+$$('input')[i].value;
+ const hold=(b,f)=>{b.onpointerdown=()=>f(1);b.onpointerup=b.onpointerleave=b.onpointercancel=()=>f(0);b.onkeydown=e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter'))f(1)};b.onkeyup=()=>f(0)};
+ const S={
+ blink(){el.innerHTML=led();loopSeq(async w=>{set($('.ld'),true);await w(1000);set($('.ld'),0);await w(1000)})},
+ chase(){el.innerHTML=['red','yellow','green','red','yellow','green'].map(c=>led(LC[c])).join('');loopSeq(async w=>{for(const v of[0,true])for(const l of $$('.ld')){set(l,v);await w(200)}})},
+ traffic(){el.innerHTML=['red','yellow','green'].map(c=>led(LC[c])).join('');loopSeq(async w=>{const[r,j,v]=$$('.ld');set(v,true);await w(5000);set(v,0);for(let i=0;i<3;i++){await w(500);set(j,true);await w(500);set(j,0)}await w(500);set(r,true);await w(5000);set(r,0)})},
+ potblink(){el.innerHTML=led()+rng('Tourne le potentiomètre')+ser();loopSeq(async w=>{const p=50+val()*450/1023;log(val());set($('.ld'),true);await w(p);set($('.ld'),0);await w(p)})},
+ button(){el.innerHTML=led()+'<button>Appuie ici</button>';hold($('button'),v=>set($('.ld'),!!v))},
+ fade(){el.innerHTML=led(LC.green);let v=0,d=5;every(()=>{v+=d;if(v>=255||v<=0)d=-d;set($('.ld'),v/255)},30)},
+ duel(){el.innerHTML='<div class="opts">'+['red','yellow','green'].map((c,i)=>`<div style="display:grid;gap:12px;justify-items:center">${led(LC[c])}<button>Joueur ${i+1}</button></div>`).join('')+'</div><button data-n>Nouvelle partie</button>';let win=0;$$('.opts button').forEach((b,i)=>b.onpointerdown=b.onclick=()=>{if(!win){win=1;set($$('.ld')[i],true)}});$('[data-n]').onclick=()=>{win=0;$$('.ld').forEach(l=>set(l,0))}},
+ buzz(){el.innerHTML='<button>Écouter le bip</button><button data-s>Silence</button>';$('button').onclick=()=>beep(2300);$('[data-s]').onclick=quiet},
+ tone(){el.innerHTML=rng('Fréquence : <span>400 Hz</span>',400,2000,100)+'<button>Jouer 2 secondes</button>';let t;$('input').oninput=()=>{$('span').textContent=val()+' Hz';if(osc)beep(val())};$('button').onclick=()=>{clearTimeout(t);beep(val());t=setTimeout(quiet,2000)}},
+ rgb(){el.innerHTML='<div class="ld" style="width:90px;height:90px"></div>'+rng('Rouge',255,255)+rng('Vert',120,255)+rng('Bleu',0,255)+'<code></code>';const f=()=>{const v=[0,1,2].map(val);const l=$('.ld');l.style.setProperty('--c',`rgb(${v})`);l.style.setProperty('--o',1);$('code').textContent=`couleur(${v.join(', ')});`};el.oninput=f;f()},
+ ldr(){el.innerHTML=rng('Lumière (à gauche : ombre)')+'<button>Allumer le son</button><button data-s>Silence</button><code></code>';const f=()=>{const n=200+Math.floor(val()/4);$('code').textContent=n+' Hz';if(osc)beep(n)};el.oninput=f;f();$('button').onclick=()=>beep(200+val()/4);$('[data-s]').onclick=quiet},
+ tilt(){el.innerHTML=led()+'<svg viewBox="0 0 140 140" width="140"><g data-a><rect x="48" y="25" width="44" height="90" rx="10" fill="#5d7770"/><circle data-b cx="70" cy="40" r="13" fill="#e8ecea"/><path d="M58 112v14M82 112v14" stroke="#f3c78f" stroke-width="5"/></g></svg>'+rng('Penche le capteur',0,90,0);const f=()=>{const p=val()>40;rot(val());$('[data-b]').setAttribute('cy',p?98:40);set($('.ld'),!p)};el.oninput=f;f()},
+ shift(){el.innerHTML=Array(8).fill(0).map((_,i)=>led(LC[['red','yellow','green'][i%3]])).join('')+'<code></code>';loopSeq(async w=>{for(let n=0;n<=8;n++){$$('.ld').forEach((l,i)=>set(l,i<n));$('code').textContent='leds = '+((1<<n)-1).toString(2).padStart(8,'0');await w(500)}})},
+ seg1(){let n=0;every(()=>{el.innerHTML=seg(n);n=(n+1)%10},400)},
+ seg4(){const t=Date.now();every(()=>{el.innerHTML=String(Math.floor((Date.now()-t)/100)%1e4).padStart(4,'0').split('').map(d=>seg(+d)).join('')},100)},
+ sweep(){el.innerHTML=dial('#ff9b45');let a=30,d=2;every(()=>{a+=d;if(a>=150||a<=30)d=-d;rot(a-90)},30)},
+ knob(){el.innerHTML=dial('#ff9b45')+rng('Tourne le bouton')+'<code></code>';const f=()=>{const a=Math.floor(val()*180/1023);rot(a-90);$('code').textContent='angle = '+a+'°'};el.oninput=f;f()},
+ step(){el.innerHTML=dial()+ser();let n=0;every(()=>{n++;rot(n*11.25);log('Avance numero '+n)},900)},
+ speed(){el.innerHTML=dial()+rng('Accélérateur',500);let a=0;every(()=>{a+=Math.floor(val()*10/1023)*.24*4;rot(a)},40)},
+ sonar(){el.innerHTML=rng('Éloigne l’objet',30,400,2)+ser();every(()=>log('Distance : '+(val()+Math.random()*.6).toFixed(2)+' cm'),1000)},
+ ir(){el.innerHTML='<div class="kp">'+[1,2,3,'+',4,5,6,'−',7,8,9,'0'].map(x=>`<button>${x}</button>`).join('')+'</div>'+ser();$$('button').forEach((b,i)=>b.onclick=()=>log('Code : FF'+((i*7919+4660)%65536).toString(16).toUpperCase().padStart(4,'0')))},
+ dht(){el.innerHTML='<button>Souffler dessus</button>'+ser();let t=21,h=48,b=0;hold($('button'),v=>b=v);every(()=>{t+=b?.8:(21-t)*.2;h+=b?9:(48-h)*.2;h=Math.min(h,90);log(`Temp. : ${t.toFixed(0)} C  Humid. : ${h.toFixed(0)} %`)},1000)},
+ lcd(){el.innerHTML='<div class="lcd"></div><label>Ton message (16 lettres)<input maxlength="16" value="Je suis Ohm" style="padding:10px;border-radius:8px;border:0;font:inherit"></label>';let o=1;every(()=>{$('.lcd').textContent=o?'Bonjour !\n'+$('input').value:'';o=!o},500)},
+ water(){el.innerHTML='<div class="lcd"></div>'+rng('Plonge le capteur',0,600);const f=()=>$('.lcd').textContent=`Mesure : ${val()}\n${val()>220?"De l'eau !":"C'est sec..."}`;el.oninput=f;f()},
+ joy(){el.innerHTML='<div class="lcd"></div><div style="display:grid;gap:10px">'+rng('Gauche – droite (X)')+rng('Haut – bas (Y)')+'<button>Appuyer</button></div>';let b=0;const f=()=>$('.lcd').textContent=`X=${val()}`.padEnd(8)+`Y=${val(1)}\nBouton : ${b?'OUI':'NON'}`;hold($('button'),v=>{b=v;f()});el.oninput=f;f()},
+ therm(){el.innerHTML='<button>Pincer la perle</button>'+ser();let v=480,b=0;hold($('button'),x=>b=x);every(()=>{v+=b?(620-v)*.08:(480-v)*.05;log('Mesure : '+Math.round(v+Math.random()*2))},300)},
+ motor(){el.innerHTML='<svg viewBox="0 0 140 140" width="150"><g data-a><path d="M70 70C50 40 60 12 78 12S88 50 70 70C104 54 128 66 126 82S92 90 70 70C84 104 70 128 56 126S54 90 70 70C38 86 12 74 14 58S48 48 70 70" fill="#f3c78f"/></g><circle cx="70" cy="70" r="8" fill="#fff"/></svg><button data-o>Allumer</button><button data-i>Échanger les fils</button>';let on=0,d=1,a=0,v=0;$('[data-o]').onclick=e=>{on=!on;e.target.textContent=on?'Éteindre':'Allumer'};$('[data-i]').onclick=()=>d=-d;every(()=>{v+=((on?16*d:0)-v)*.08;a+=v;rot(a)},30)},
+ touch(){el.innerHTML='<button style="width:110px;height:110px">Touche-moi</button>'+ser();let b=0;hold($('button'),v=>{b=v;if(v)log('1 - Oh, un calin !')});every(()=>log(b?'1 - Oh, un calin !':"0 - Il y a quelqu'un ?"),1000)},
+ keypad(){el.innerHTML='<div class="kp">'+[...'123A456B789C*0#D'].map(x=>`<button>${x}</button>`).join('')+'</div>'+ser();$$('button').forEach(b=>b.onclick=()=>log(b.textContent))}
+ };S[k]();}
+
+/* Présence d'un adulte. lv 2 = obligatoire, 1 = coup de main conseillé. at = étapes où le rappel s'affiche. */
+const ADULT={
+ logiciel:{lv:2,why:'Il faut installer un logiciel et accepter des pilotes sur l’ordinateur.',at:['Découvrir']},
+ premier:{lv:1,why:'C’est le premier branchement de la carte. Si l’ordinateur ne la reconnaît pas, un adulte pourra aider.',at:['Découvrir']},
+ alim:{lv:2,why:'Le module se branche sur un adaptateur ou une pile 9 V. Un adulte choisit la bonne alimentation et fait le premier branchement avec toi.',at:['Découvrir']},
+ 1:{lv:1,why:'C’est ton premier circuit : fais-le vérifier avant de brancher l’USB.',at:['Montage']},
+ 13:{lv:1,why:'La puce a des pattes fragiles, et elle chauffe si elle est à l’envers. Fais vérifier son sens avant de brancher.',at:['Montage']},
+ 21:{lv:2,why:'La télécommande contient une pile bouton, très dangereuse si on l’avale. C’est l’adulte qui touche à la pile et qui vérifie que son couvercle est bien fermé. Il peut aussi aider à installer la bibliothèque.',at:['Matériel','Essai']},
+ 22:{lv:1,why:'Le capteur chauffe si le + et le − sont inversés. Fais vérifier les fils avant de brancher, et demande de l’aide pour la bibliothèque.',at:['Matériel','Montage']},
+ 24:{lv:2,why:'Il y a de l’eau près de l’électricité. L’adulte reste à côté de toi pendant tout l’essai.',at:['Montage','Essai']},
+ 27:{lv:2,why:'L’hélice tourne très vite. L’adulte vérifie le montage, allume le module avec toi et reste jusqu’à l’arrêt.',at:['Montage','Essai']},
+ 29:{lv:1,why:'Demande de l’aide pour installer la bibliothèque du clavier.',at:['Matériel']}
+};
+const PAIR=`<svg viewBox="0 0 26 24" width="26" height="24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="5" r="4"/><path d="M2 23v-7a7 7 0 0 1 14 0v7z"/><circle cx="20" cy="11" r="3"/><path d="M17.5 23v-5.500a3.500 3.500 0 0 1 7 1V23z"/></svg>`;
+const adultOf=m=>ADULT[m.id||m.key];
+const adultBox=(a,extra='')=>`<div class="adult lv${a.lv}">${PAIR}<div><b>${a.lv===2?'Un adulte doit être avec toi':'Demande un coup de main à un adulte'}</b>${a.why}${extra}</div></div>`;
+
+const app=document.getElementById('app'),KEY='ohm-jeu-v1';
+let st={done:{},free:false,got:{}};
+const byKey=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[MISSIONS.findIndex(m=>m.key===k),v]).filter(e=>e[0]>=0)),toKey=o=>Object.fromEntries(Object.entries(o).map(([i,v])=>[MISSIONS[i].key,v]));
+try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');st.free=!!v.free;
+ if(v.v===2){st.done=byKey(v.done);st.got=byKey(v.got)}
+ else{const old=o=>{const n={};for(const[i,x]of Object.entries(o||{}))(+i>3?['n'+(i-3)]:[['pret','carte','logiciel','premier'],['platine','boucle'],['res','boite'],['alim']][i]).forEach(k=>n[k]=x);return byKey(n)};st.done=old(v.done);st.got=old(v.got)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,free:st.free,done:toKey(st.done),got:toKey(st.got)}))}catch(e){}};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const mix=a=>{const b=a.map((v,i)=>[v,i]);for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}return b};
+const nDone=()=>Object.keys(st.done).length,total=()=>Object.values(st.done).reduce((a,b)=>a+b,0);
+const RANKS=[[0,'Curieux'],[8,'Bricoleur'],[15,'Électronicien'],[23,'Inventeur'],[31,'Ingénieur'],[38,'Grand maître des circuits']];
+const rank=()=>RANKS.filter(r=>nDone()>=r[0]).at(-1)[1];
+const worldDone=w=>MISSIONS.every((m,i)=>m.w!==w||st.done[i]);
+const nextIdx=()=>{const i=MISSIONS.findIndex((m,i)=>!st.done[i]);return i<0?MISSIONS.length-1:i};
+const num=m=>m.id?String(m.id):String.fromCharCode(65+MISSIONS.filter(x=>!x.id).indexOf(m));
+const stars=n=>n?'★'.repeat(n)+'☆'.repeat(3-n):'';
+function robot(){const d=WORLDS.map((_,i)=>worldDone(i)),g='#41655c',on=(i,c)=>d[i]?c:g;
+ return `<svg viewBox="0 0 200 240" role="img" aria-label="Ohm le robot, ${d.filter(Boolean).length} parties réparées sur 7">
+ <g stroke="${on(0,'#f3c78f')}" stroke-width="5" stroke-linecap="round"><path d="M75 34 62 12M125 34 138 12"/></g><circle cx="62" cy="11" r="7" fill="${on(0,'#f6b93b')}"/><circle cx="138" cy="11" r="7" fill="${on(0,'#f6b93b')}"/>
+ <path d="M42 140 ${d[4]?'14 104':'22 184'}M158 140 ${d[4]?'186 104':'178 184'}" stroke="${on(4,'#e0a05a')}" stroke-width="13" stroke-linecap="round"/>
+ <rect x="46" y="32" width="108" height="76" rx="20" fill="#e9f1ec"/><rect x="56" y="43" width="88" height="54" rx="12" fill="#17302b"/>
+ <circle cx="80" cy="64" r="9" fill="${on(1,'#5ff08c')}"/><circle cx="120" cy="64" r="9" fill="${on(1,'#5ff08c')}"/>
+ <path d="${d[2]?'M80 81q20 14 40 0':'M84 85h32'}" stroke="${on(2,'#ffd02e')}" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <rect x="42" y="116" width="116" height="86" rx="18" fill="#e9f1ec"/><rect x="56" y="130" width="50" height="32" rx="6" fill="#17302b"/><text x="81" y="153" text-anchor="middle" font-size="21" font-weight="800" fill="${on(3,'#ff5a4d')}" font-family="Consolas,monospace">${d[3]?String(nDone()).padStart(2,'0'):'--'}</text>
+ ${[0,1,2].map(i=>`<circle cx="${64+i*17}" cy="180" r="6" fill="${on(5,'#5ab4ff')}"/>`).join('')}
+ <path d="M132 146c-7-13-24-4-13 9l13 12 13-12c11-13-6-22-13-9z" fill="${on(6,'#ff5a5a')}"/>
+ <path d="M74 202v22M126 202v22" stroke="#9fb8af" stroke-width="13"/><path d="M58 230h34M108 230h34" stroke="#e9f1ec" stroke-width="13" stroke-linecap="round"/></svg>`}
+const head=()=>document.getElementById('score').textContent=`${rank()} · ${nDone()} / ${MISSIONS.length} · ${total()} ★`;
+const go=(h)=>{if(location.hash===h)route();else location.hash=h};
+function route(){stopAll();head();const h=location.hash;let r;if(r=h.match(/^#m(\d+)$/)){const i=+r[1];if(MISSIONS[i]&&open(i))return mission(i)}if(h==='#parents')return parents();home()}
+const open=i=>st.free||i===0||st.done[i]||st.done[i-1];
+function home(){const n=nDone(),i=nextIdx(),all=n===MISSIONS.length;
+ app.innerHTML=`<section class="hero"><div><h1>${all?'Ohm est réparé !':n?'Ohm compte sur toi':'Répare Ohm, le robot en panne'}</h1><p>${all?'Tu as réussi toutes les missions. Tu peux y revenir quand tu veux pour gagner des étoiles et tenter les défis.':n?`Prochaine étape : « ${MISSIONS[i].t} ».`:'Tu n’as jamais fait d’électronique ? C’est fait pour toi. On avance tout doucement, une image après l’autre.'}</p><button class="go" id="go">${all?'Rejouer la dernière mission':n?'Continuer l’aventure':'Commencer'}</button></div>${robot()}</section><div class="legend"><span class="tag lv2">${PAIR}Avec un adulte, obligatoire</span><span class="tag lv1">${PAIR}Coup de main conseillé</span></div>`+
+ (h=>n||st.free?h.join(''):h[0]+`<details><summary>Voir la suite de l’aventure</summary>${h.slice(1).join('')}</details>`)(WORLDS.map((w,k)=>`<section class="world"><h2>${w.n}</h2><p class="s">${worldDone(k)?`Bravo, tu as réparé ${w.part} d’Ohm !`:`${w.s}. À réparer : ${w.part} d’Ohm.`}</p><div class="path">${MISSIONS.map((m,j)=>m.w!==k?'':`<button class="pad ${st.done[j]?'done':j===i?'now':''}" data-i="${j}" ${open(j)?'':'disabled'} aria-label="Mission ${num(m)} : ${m.t}${st.done[j]?', réussie, '+st.done[j]+' étoiles':open(j)?'':', verrouillée'}${adultOf(m)?adultOf(m).lv===2?', adulte obligatoire':', aide d’un adulte conseillée':''}">${adultOf(m)?`<em class="lv${adultOf(m).lv}">${PAIR}</em>`:''}<i>${num(m)}</i>${m.t}<span class="stars" aria-hidden="true">${stars(st.done[j])}</span></button>`).join('')}</div></section>`));
+ document.getElementById('go').onclick=()=>go('#m'+i);app.querySelectorAll('.pad').forEach(b=>b.onclick=()=>go('#m'+b.dataset.i))}
+function materials(m){const c={},add=(k,n=1)=>c[k]=(c[k]||0)+n;const psu=m.b.some(p=>p[0]==='psu');if(!psu){add('Carte Uno R3');add('Câble USB')}
+ if(m.b.some(p=>p[0]!=='w'&&p[0]!=='off'))add('Platine d’essai');let w=0;
+ for(const p of m.b)switch(p[0]){case'w':w++;break;case'r':add('Résistance '+OHM[p[1]][0]+' ('+OHM[p[1]][1]+')');break;case'led':add('LED '+FR[p[1]]);break;case'buz':case'two':case'on':case'off':add(p[1]);break;case'pot':add('Potentiomètre 10 kΩ');break;case'btn':add('Bouton-poussoir');break;case'rgb':add('LED RGB (4 pattes)');break;case'chip':add('Puce 74HC595');break;case'seg1':add('Afficheur à 1 chiffre');break;case'seg4':add('Afficheur à 4 chiffres');break;case'psu':add('Module d’alimentation');add('Adaptateur 9 V ou pile 9 V')}
+ add('Fils de connexion',w);return Object.entries(c)}
+function mission(i){const m=MISSIONS[i],camp=!m.b;const ad=adultOf(m);let miss=0,cur=0,max=0,here=false;
+ const steps=camp?['Découvrir','Mini-jeu','Quiz','Victoire']:['Mission','Matériel',...(m.slides?['Comprendre']:[]),'Montage',...(m.code?['Programme']:[]),...(m.walk?['Envoi']:[]),'Essai','Quiz','Victoire'];
+ app.innerHTML=`<article class="panel"><header class="mh"><span class="k">${WORLDS[m.w].n} · ${camp?'Préparation':'Mission'} ${num(m)}</span><h1>${m.t}</h1>${ad?`<span class="tag lv${ad.lv}">${PAIR}${ad.lv===2?'Avec un adulte':'Coup de main conseillé'}</span>`:''}</header><nav class="steps" aria-label="Étapes"></nav><div class="body"></div></article>`;
+ const body=app.querySelector('.body'),nav=app.querySelector('.steps');window.scrollTo(0,0);
+ const show=k=>{stopAll();cur=k;max=Math.max(max,k);nav.innerHTML=steps.map((s,j)=>`<button ${j===k?'aria-current="step"':''} class="${j<max?'ok':''}" ${j>max||max===steps.length-1&&j<max&&k===max&&false?'disabled':''}>${s}</button>`).join('');[...nav.children].forEach((b,j)=>b.onclick=()=>show(j));V[steps[k]]();adultUI();const y=nav.getBoundingClientRect().top-90;if(y<0)window.scrollBy(0,y)};
+ const adultUI=()=>{body.querySelector('.adult')?.remove();if(!ad)return;const first=cur===0;if(!first&&!ad.at.includes(steps[cur]))return;
+  body.insertAdjacentHTML('afterbegin',adultBox(ad,first&&ad.lv===2?`<label><input type="checkbox" data-here ${here?'checked':''}>Un adulte est avec moi</label>`:''));
+  const c=body.querySelector('[data-here]');if(c){const n=body.querySelector('[data-next]');n.disabled=!here||!ready;c.onchange=()=>{here=c.checked;n.disabled=!here||!ready;if(!here){max=0;[...nav.children].slice(1).forEach(b=>b.disabled=true)}}}};
+ const foot=(txt,ok=true,extra='')=>`<div class="foot">${cur?'<button class="sec" data-prev>Retour</button>':'<button class="sec" data-home>Carte des missions</button>'}${extra}<button class="go" data-next ${ok?'':'disabled'}>${txt}</button></div>`;
+ const bind=()=>{const q=s=>body.querySelector(s);if(q('[data-prev]'))q('[data-prev]').onclick=()=>show(cur-1);if(q('[data-home]'))q('[data-home]').onclick=()=>go('#');if(q('[data-next]'))q('[data-next]').onclick=()=>show(cur+1)};
+ let ready=true;const next=()=>{body.querySelector('[data-next]').disabled=!!(cur===0&&ad&&ad.lv===2&&!here)};
+ const troubles=()=>m.trouble?`<h3>Ça ne marche pas ? Pas de panique !</h3>${m.trouble.map(t=>`<details><summary>${t[0]}</summary><p>${t[1]}</p></details>`).join('')}`:'';
+ const say=t=>`<div class="say">${robot()}<p>${t}</p></div>`;
+ const deck=(el,list,end)=>{let k=0;const r=()=>{const s=list[k],z=k===list.length-1;el.innerHTML=`<div class="deck"><figure>${s.i()}</figure><div class="cap" aria-live="polite"><h3>${s.t}</h3><p>${s.p}</p></div><div class="dnav"><button class="sec" data-dp ${k?'':'disabled'} aria-label="Image précédente">←</button><span>${k+1} / ${list.length}</span>${z?'<span class="fin">Tu as tout vu !</span>':'<button class="go" data-dn>Suite</button>'}</div></div>`;el.querySelector('[data-dp]').onclick=()=>{k--;r()};const n=el.querySelector('[data-dn]');if(n){n.onclick=()=>{k++;r()};if(k)n.focus({preventScroll:true})}if(z)end()};r()};
+ const copier=cp=>{const mm=m.code.match(/⟦(.*?)⟧/),op=mm[1].split('|');cp.onclick=async()=>{const t=m.code.replace(mm[0],op[0]);let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}cp.textContent=ok?'Copié !':'Sélectionne le texte à la main'}};
+ const see=()=>st.done[i]||st.free;
+ const newParts=()=>{const known=new Set(MISSIONS.slice(0,i).filter(x=>x.b).flatMap(x=>materials(x).map(e=>e[0])));return materials(m).map(e=>e[0]).filter(n=>!known.has(n))};
+ const V={
+ 'Comprendre'(){body.innerHTML='<h2>Comment ça marche ?</h2><div data-d></div>'+foot('Je construis !',see());bind();deck(body.querySelector('[data-d]'),m.slides,next)},
+ 'Envoi'(){body.innerHTML='<h2>Envoie ton programme à la carte</h2><div data-d></div><div class="opts"><button class="sec" data-copy>Copier le programme</button></div>'+foot('Je l’ai envoyé !',see());bind();deck(body.querySelector('[data-d]'),sendSlides(),next);copier(body.querySelector('[data-copy]'))},
+ Mission(){body.innerHTML=say(m.story)+`<h2>Ton objectif : ${m.learn}</h2><div class="know"><b>À savoir</b>${m.know}</div>${m.safe?`<div class="safe"><b>Prudence</b>${m.safe}</div>`:''}${m.long?`<p>${m.long}</p>`:''}${newParts().length?`<h3>${m.id===1?'Tes premières pièces':'Nouvelles pièces'}</h3><div class="cards pics">${newParts().map(n=>{const p=partOf(n);return`<div>${pic(p[1])}<b>${n.replace(/ \(.*/,'')}</b><p>${p[2]}</p></div>`}).join('')}</div>`:''}`+foot('C’est parti !');bind()},
+ 'Découvrir'(){body.innerHTML=say(m.story)+`<h2>Ton objectif : ${m.learn}</h2><div data-d></div>${m.extra?`<details><summary>Pour les curieux</summary><p>${m.extra}</p></details>`:''}${troubles()}`+foot('Au mini-jeu !',false);bind();ready=see();deck(body.querySelector('[data-d]'),m.slides,()=>{ready=true;next()});if(ready)next()},
+ 'Matériel'(){body.innerHTML=`<h2>Rassemble ton matériel</h2><p>Coche chaque pièce quand tu l’as trouvée. Tu n’as pas ton kit ? Tu peux quand même continuer et utiliser la simulation.</p><ul class="mat">${materials(m).map(([k,n])=>`<li><label><input type="checkbox">${pic(partOf(k)[1])}<span>${n>1?`<b>${n} ×</b> `:''}${k}</span></label></li>`).join('')}</ul>${m.lib?`<div class="know"><b>À installer d’abord</b>${m.lib} (Dans le logiciel : Outils › Gérer les bibliothèques.)</div>`:''}`+foot('J’ai tout, on monte !');bind()},
+ 'Montage'(){const up=()=>{const p=body.querySelector('.plan');if(p.getBoundingClientRect().top<70)p.scrollIntoView()};let k=m.keep||0;const n=m.b.length;const r=()=>{const fin=k>=n,t=fin?null:stepText(m.b[k],k,m);
+   const k0=m.keep||0;body.innerHTML=`<h2>Construis le circuit</h2>${k===k0?`<div class="safe"><b>Avant de commencer</b>${m.b[0][0]==='psu'?'Le module est éteint et débranché ?':'Le câble USB est débranché ?'} ${m.keep?'Garde le montage de l’écran de la mission 23 : on ajoute seulement les nouvelles pièces.':'Prends la pièce de l’encadré, puis pose-la là où le dessin est en couleurs vives.'}</div>`:''}
+   <div class="plan">${fin?`<div class="phead"><span class="pn ok" aria-hidden="true">✓</span><p>Montage terminé ! Le voici en entier. Compare fil par fil.<small>${m.extra||'Vérifie que le + et le − ne se touchent jamais.'}</small></p></div>`:`<div class="phead"><span class="pn" aria-label="Étape ${k-k0+1} sur ${n-k0}">${k-k0+1}</span>${takeBox(m.b[k],k,m)}<p>${t[0]}<small>${t[1]}</small></p></div>`}
+   <div class="pbody"><div class="build" tabindex="0" aria-label="Dessin du montage">${boardSVG(m,k+1,fin?-1:k)}</div>${fin?'':`<div class="loupes">${loupes(m,k)}</div>`}</div>
+   <div class="dnav"><button class="sec" data-b ${k<=k0?'disabled':''} aria-label="Étape précédente">←</button><span>${fin?'Terminé':`${k-k0+1} / ${n-k0}`}</span>${fin?'<span></span>':'<button class="go" data-ok>C’est posé !</button>'}</div><div class="bar" aria-hidden="true"><i style="width:${(k-k0)/(n-k0)*100}%"></i></div></div>${m.roles?`<p style="margin-top:12px">${m.roles}</p>`:''}`+foot('Étape suivante',fin||st.done[i]||st.free);bind();adultUI();
+   body.querySelector('[data-b]').onclick=()=>{k--;r();up()};const o=body.querySelector('[data-ok]');if(o){o.onclick=()=>{k++;r();up()};if(k>(m.keep||0))o.focus({preventScroll:true})}
+   const bx=body.querySelector('.build'),ring=bx.querySelector('.ring');if(ring&&bx.scrollWidth>bx.clientWidth){const sc=bx.scrollWidth/bx.querySelector('svg').viewBox.baseVal.width;bx.scrollLeft=ring.cx.baseVal.value*sc-bx.clientWidth/2}};r()},
+ 'Programme'(){const mm=m.code.match(/⟦(.*?)⟧/),op=mm[1].split('|'),pre=m.code.replace(mm[0],'\u0001');
+   const paint=v=>esc(pre).replace(/(\/\/.*)$/gm,'<span class="c">$1</span>').replace('\u0001',`<span class="h">${v===null?'?':esc(v)}</span>`);
+   const solved=st.got[i];body.innerHTML=`<h2>Complète le programme</h2><p>Il manque un morceau, là où tu vois le point d’interrogation jaune. Lequel choisis-tu ?</p><div class="opts">${mix(op).map(([v,j])=>`<button class="opt mono" data-j="${j}">${esc(v)}</button>`).join('')}</div><p class="msg" aria-live="polite"></p>${m.walk?'<div class="walk"></div>':''}<pre class="code" tabindex="0"></pre><div class="opts"><button class="sec" data-copy disabled>Copier le programme</button></div><h3>Ce que ça veut dire</h3><dl>${m.ex.map(e=>`<dt>${esc(e[0])}</dt><dd>${e[1]}</dd>`).join('')}</dl>${m.walk?'':'<div class="know"><b>Dans le logiciel Arduino</b>Rebranche l’USB, ouvre un nouveau croquis, efface tout, colle le programme, puis clique sur ✓ et sur →.</div><details><summary>Revoir en images comment envoyer le programme</summary><div data-env style="padding:0 16px 14px"></div></details>'}`+foot(m.walk?'Je l’envoie !':'Je l’ai envoyé !',false);bind();const eb=body.querySelector('[data-env]');if(eb)deck(eb,sendSlides(),()=>{});
+   const pr=body.querySelector('pre'),msg=body.querySelector('.msg'),cp=body.querySelector('[data-copy]');let val=null,seg=null;const lines=()=>{pr.innerHTML=paint(val);if(seg)pr.innerHTML=pr.innerHTML.split('\n').map((l,j)=>`<span class="ln ${j>=seg[0]&&j<=seg[1]?'on':''}">${l||' '}</span>`).join('')};
+   if(m.walk){const w=body.querySelector('.walk');let k=0;const q=()=>{seg=m.walk[k];w.innerHTML=`<p>${seg[2]}</p><button class="sec" data-wp ${k?'':'disabled'} aria-label="Ligne précédente">←</button><button class="sec" data-wn ${k<m.walk.length-1?'':'disabled'}>Ligne suivante</button>`;w.querySelector('[data-wp]').onclick=()=>{k--;q()};w.querySelector('[data-wn]').onclick=()=>{k++;q()};lines()};q()}
+   const win=()=>{val=op[0];lines();cp.disabled=false;next();body.querySelectorAll('[data-j]').forEach(b=>{b.disabled=true;if(b.dataset.j==='0')b.classList.add('y')})};
+   lines();if(solved)win();
+   body.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(b.dataset.j==='0'){st.got[i]=1;save();win();msg.className='msg y';msg.textContent='Exact ! Ton programme est complet.'}else{miss++;b.classList.add('n');b.disabled=true;msg.className='msg n';msg.textContent='Pas tout à fait. '+m.hint}});
+   copier(cp)},
+ 'Essai'(){body.innerHTML=`<h2>Que doit-il se passer ?</h2><p>${m.see}</p>${m.extra&&m.b[0][0]!=='psu'?`<p>${m.extra}</p>`:''}<h3>Essaie la simulation</h3><div class="sim"></div>${troubles()}`+foot('Ça marche, au quiz !');bind();sim(m.sim,body.querySelector('.sim'))},
+ 'Quiz'(){let ok=0;body.innerHTML=`<h2>As-tu tout compris ?</h2>${m.quiz.map((q,a)=>`<div class="q" data-q="${a}"><p>${q[0]}</p><div class="opts">${mix(q[1]).map(([v,j])=>`<button class="opt" data-j="${j}">${esc(v)}</button>`).join('')}</div><div class="msg" aria-live="polite"></div></div>`).join('')}`+foot('Terminer la mission',false);bind();
+   body.querySelectorAll('.q').forEach(d=>d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=d.querySelector('.msg');if(b.dataset.j==='0'){b.classList.add('y');d.querySelectorAll('.opt').forEach(x=>x.disabled=true);g.className='msg y';g.textContent='Oui ! '+m.quiz[d.dataset.q][2];if(++ok===m.quiz.length)next()}else{miss++;b.classList.add('n');b.disabled=true;g.className='msg n';g.textContent='Essaie encore.'}}))},
+ 'Victoire'(){const was=worldDone(m.w),n=miss===0?3:miss<3?2:1;st.done[i]=Math.max(st.done[i]||0,n);save();head();const w=!was&&worldDone(m.w),all=nDone()===MISSIONS.length,last=i===MISSIONS.length-1;
+   body.innerHTML=`<div class="win">${robot().replace(/#41655c/g,'#b9c7bf')}<h2>${all&&w?'Ohm est entièrement réparé !':w?`Monde terminé : tu as réparé ${WORLDS[m.w].part} d’Ohm !`:'Mission réussie !'}</h2><div class="stars" role="img" aria-label="${n} étoiles sur 3">${stars(n)}</div><p>${n===3?'Aucune erreur, chapeau !':'Rejoue la mission sans erreur pour gagner 3 étoiles.'} Ton grade : <b>${rank()}</b>.</p>${m.defi?`<div class="defi"><b>Défi bonus</b><br>${m.defi}</div>`:''}<div class="foot"><button class="sec" data-home>Carte des missions</button>${last?'':'<button class="go" data-n>Mission suivante</button>'}</div></div>`;bind();const b=body.querySelector('[data-n]');if(b)b.onclick=()=>go('#m'+(i+1))},
+ 'Mini-jeu'(){const g=m.game;body.innerHTML=`<h2>${g.q}</h2><div data-g></div><p class="msg" aria-live="polite"></p>`+foot('Au quiz !',false);bind();const el=body.querySelector('[data-g]'),msg=body.querySelector('.msg');const tell=(y,t)=>{msg.className='msg '+(y?'y':'n');msg.textContent=t};
+   const touch=(draw,Z)=>{let k=0;const q=()=>{if(k===g.items.length){tell(1,'Bravo, tu connais les lieux !');return next()}el.innerHTML=`<p style="font-size:21px;margin:10px 0">Où est <b>${g.items[k][1]}</b> ?</p><div class="deck"><figure style="cursor:pointer">${draw}</figure></div>`;el.querySelector('svg').onclick=e=>{const v=e.currentTarget,p=new DOMPoint(e.clientX,e.clientY).matrixTransform(v.getScreenCTM().inverse()),[x,y,w,h]=Z[g.items[k][0]];if(p.x>=x-4&&p.x<=x+w+4&&p.y>=y-4&&p.y<=y+h+4){tell(1,'Oui, c’est là !');k++;q()}else{miss++;tell(0,'Pas là. Lis bien les noms écrits sur le dessin.');if(!v.querySelector('.hl'))v.insertAdjacentHTML('beforeend',ring(x,y,w,h))}}};q()};
+   ({pics(){let k=0;const q=()=>{if(k===g.items.length){el.innerHTML='';tell(1,'Tu reconnais toutes les pièces !');return next()}const[c,n]=g.items[k],o=mix(g.items.map(x=>x[0]).filter(x=>x!==c)).slice(0,2).map(x=>x[0]);el.innerHTML=`<p style="font-size:21px;margin:10px 0">Où est <b>${n}</b> ?</p><div class="cards pics">${mix([c,...o]).map(([x,j])=>`<button class="opt" data-j="${j}" aria-label="Pièce dessinée">${pic(x)}</button>`).join('')}</div>`;el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.j==='0'){tell(1,'Oui !');k++;q()}else{miss++;b.classList.add('n');b.disabled=true;tell(0,'Celle-ci est '+g.items.find(x=>PIC[x[0]]&&b.innerHTML===(()=>{const t=document.createElement('i');t.innerHTML=pic(x[0]);return t.innerHTML})())[1]+'.')}})};q()},
+   which(){let k=0;const q=()=>{if(k===g.rounds.length){el.innerHTML='';tell(1,'Exact ! Il faut une boucle complète et la LED dans le bon sens.');return next()}el.innerHTML=`<div class="cards">${mix(g.rounds[k]).map(([x,j])=>`<button class="opt" data-j="${j}">${ILL.loop(x).replace(/Allumée|Éteinte/,'?').replace(/<circle cx="350"[^>]*>/,'').replace(/<circle r="6".*?<\/circle>/g,'').replace('#ff3b3b','#b98a8a').replace(/aria-label="[^"]*"/,`aria-label="${x==='ferme'?'Boucle complète, LED à l’endroit':x==='ouvert'?'Un fil est coupé':'LED à l’envers'}"`)}</button>`).join('')}</div>`;el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.j==='0'){tell(1,'Oui, la boucle est complète !');k++;q()}else{miss++;b.classList.add('n');b.disabled=true;tell(0,'Suis le fil avec ton doigt, du + jusqu’au −.')}})};q()},
+   board(){touch(unoBig(),ZONES)},ide(){touch(ide(null,{out:''}),IZ)},order(){let k=0;el.innerHTML=`<ul class="ord">${mix(g.items).map(([t,j])=>`<li><button class="opt" data-j="${j}">${t}</button></li>`).join('')}</ul>`;el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(+b.dataset.j===k){k++;b.disabled=true;b.classList.add('y');b.textContent=k+'. '+b.textContent;tell(1,k===g.items.length?'Parfait, tu connais la recette !':'Oui ! Et ensuite ?')}else{miss++;tell(0,'Pas encore celle-là. Que faut-il faire avant ?')}if(k===g.items.length)next()})},
+   tf(){let k=0;const q=()=>{if(k===g.items.length){el.innerHTML='';tell(1,'Tu es un vrai expert de la sécurité !');return next()}el.innerHTML=`<p style="font-size:21px;margin-top:14px">${g.items[k][0]}</p><div class="opts"><button class="opt" data-v="1">Danger</button><button class="opt" data-v="0">Pas danger</button></div>`;el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!!+b.dataset.v===g.items[k][1]){tell(1,'Bien vu !');k++;q()}else{miss++;tell(0,'Réfléchis encore, ou relis les cartes.')}})};q()},
+   res(){const C=[['noir','#111'],['marron','#6d4323'],['rouge','#c62828'],['orange','#ef7d00'],['jaune','#f2c200'],['vert','#2c9a4b'],['bleu','#2f6fde'],['violet','#8b46c9'],['gris','#8a8f8d'],['blanc','#fff']],f=v=>(v>=1e6?v/1e6+' MΩ':v>=1000?v/1000+' kΩ':v+' Ω').replace('.',',');const Q=[[2,2,1],[1,0,3],[4,7,2]];let k=0;
+    const q=()=>{if(k===Q.length){tell(1,'Code craqué ! Tu sais lire les résistances.');return next()}const[a,b,z]=Q[k],v=(a*10+b)*10**z;el.innerHTML=`<svg class="resi" viewBox="0 0 360 100"><path d="M0 50h360" stroke="#8d9692" stroke-width="7"/><rect x="60" y="14" width="240" height="72" rx="30" fill="#e7cfa0" stroke="#a98c55" stroke-width="2"/>${[a,b,z].map((c,j)=>`<rect x="${98+j*42}" y="14" width="20" height="72" fill="${C[c][1]}"/>`).join('')}<rect x="250" y="16" width="16" height="68" fill="#c9a227"/></svg><p>${C[a][0]}, ${C[b][0]}, ${C[z][0]}, doré</p><div class="opts">${mix([v,v*10,v/10]).map(([x,j])=>`<button class="opt" data-j="${j}">${f(x)}</button>`).join('')}</div><details><summary>Aide : les chiffres des couleurs</summary><div class="opts" style="padding:0 16px">${C.map((c,j)=>`<span style="display:inline-flex;gap:6px;align-items:center"><i style="width:20px;height:20px;border-radius:5px;border:1px solid #0004;background:${c[1]}"></i>${c[0]} = ${j}</span>`).join('')}</div></details>`;el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.j==='0'){tell(1,`Oui, c’est ${f(v)} !`);k++;q()}else{miss++;b.classList.add('n');b.disabled=true;tell(0,`Deux chiffres, puis ${z} zéro${z>1?'s':''} à ajouter.`)}})};q()},
+   holes(){const N=20,Q=['C6','G12','+b4'],grp=h=>{const r=h.match(/^(.+?)(\d+)$/);return r[1].length>1?r[1]:(r[1]<='E'?'lo':'hi')+r[2]};let k=0;const q=()=>{if(k===Q.length){tell(1,'Bravo ! Les chemins secrets n’ont plus de secret pour toi.');return next()}const t=Q[k];const[s,W]=base(N,h=>`data-h="${h}"`);const r=t.match(/^(.+?)(\d+)$/);el.innerHTML=`<div class="build"><svg viewBox="0 0 ${W+10} 392" style="cursor:pointer;max-width:680px">${s}<circle cx="${X(+r[2])}" cy="${RY[r[1]]}" r="9" fill="#f6b93b" stroke="#17302b" stroke-width="2"/></svg></div>`;el.querySelector('svg').onclick=e=>{const v=e.currentTarget,p=new DOMPoint(e.clientX,e.clientY).matrixTransform(v.getScreenCTM().inverse());let best=null,d=15;v.querySelectorAll('[data-h]').forEach(n=>{const x=Math.hypot(+n.getAttribute('x')+3-p.x,+n.getAttribute('y')+3-p.y);if(x<d){d=x;best=n}});if(!best||best.dataset.h===t)return;const h=best.dataset.h;if(grp(h)===grp(t)){v.querySelectorAll('[data-h]').forEach(n=>{if(grp(n.dataset.h)===grp(t))n.setAttribute('fill','#1f8a4c')});tell(1,`Oui ! ${h.replace(/^.[bt]/,'Ce rail, trou ')} est relié au trou brillant.`);v.onclick=null;k++;const tm=setTimeout(q,1500);timers.push(()=>clearTimeout(tm))}else{miss++;best.setAttribute('fill','#d8343c');tell(0,/^[+-]/.test(t)?'Les rails sont reliés dans la longueur, d’une même couleur et d’un même côté.':'Cherche dans la même colonne, du même côté de la rainure.')}}};q()}})[g.k]()}
+ };
+ show(0)}
+function parents(){app.innerHTML=`<article class="doc"><h1>Pour les adultes</h1>
+<p>Ce jeu accompagne le kit de démarrage Miuzei Uno R3 : 9 préparations illustrées (5 à 15 minutes chacune) et 29 missions, dans l’ordre des leçons du kit. Compte de 20 à 45 minutes par mission. Les missions 7, 13, 15 et 23 sont les plus longues.</p>
+<div class="mode"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="free" ${st.free?'checked':''}> Déverrouiller toutes les missions</label></div><button class="sec" id="reset">Effacer la progression</button><p class="msg" aria-live="polite"></p>
+<h2>Sécurité</h2><ul><li>Installer le logiciel ensemble, depuis le site officiel arduino.cc.</li><li>Débrancher l’USB avant de modifier un montage. Une pièce chaude veut dire : on débranche.</li><li>Ranger les petites pièces hors de portée des plus jeunes.</li></ul>
+<h2>Quand être présent</h2><p>Ces missions portent un repère sur la carte. Quand la présence d’un adulte est obligatoire, l’enfant doit cocher « Un adulte est avec moi » pour commencer. Le jeu ne peut pas vérifier que c’est vrai.</p>${[2,1].map(l=>`<p><b>${l===2?'Présence obligatoire':'Coup de main conseillé'}</b></p><ul>${MISSIONS.filter(m=>adultOf(m)?.lv===l).map(m=>`<li><b>${m.b?'Mission':'Préparation'} ${num(m)}, ${m.t}.</b> ${adultOf(m).why}</li>`).join('')}</ul>`).join('')}<h2>Ce qui change par rapport aux documents d’origine</h2><p>Les explications, dessins et programmes ont été refaits pour un enfant de 11 ans. Quelques erreurs ou points risqués ont été corrigés :</p><ul>
+<li><b>Mission 5.</b> Le fichier de programme fourni est celui d’une autre leçon (un capteur de lumière). Le jeu utilise un programme pour bouton.</li>
+<li><b>Missions 9 et 11.</b> Une résistance de 220 Ω est ajoutée devant le buzzer passif, pour ménager la carte.</li>
+<li><b>Mission 13.</b> Le document décrit deux ordres d’allumage contradictoires. Ici, les LED s’allument de gauche à droite.</li>
+<li><b>Mission 15.</b> Dans le texte, les broches C et E de l’afficheur sont inversées par rapport au schéma. Le jeu suit le schéma. Le programme est aussi plus court.</li>
+<li><b>Mission 16.</b> Le texte annonce un balayage de 0 à 180°, le fichier fourni va de 30 à 150°. Le jeu garde 30 à 150°, plus doux pour le moteur.</li>
+<li><b>Missions 18 et 19.</b> L’ordre des bobines et le nombre de pas par tour (2048 au lieu de 200) sont adaptés à un moteur 28BYJ-48. Si le moteur vibre, essayer l’ordre d’origine : 2, 3, 4, 5.</li>
+<li><b>Mission 22.</b> La pause passe de 0,5 à 2 secondes, comme le demande la fiche du capteur.</li>
+<li><b>Mission 24.</b> Le « pourcentage » d’origine n’en est pas un : le jeu affiche la mesure brute.</li>
+<li><b>Mission 26.</b> Le document dit à la fois que la mesure monte et qu’elle descend avec la chaleur. Avec ce câblage, elle monte.</li>
+<li><b>Mission 27.</b> Le document branche le moteur sur la broche 3,3 V de la carte. Il consomme trop pour elle : le jeu utilise le module d’alimentation.</li></ul>
+<h2>Bon à savoir</h2><ul><li>Les montages ont été contrôlés par calcul (connexions, courts-circuits), mais ni les montages ni les programmes n’ont été essayés sur le vrai matériel. En cas de doute, les noms imprimés sur la pièce ont raison.</li><li>La progression reste dans ce navigateur, sur cet appareil. Rien n’est envoyé sur Internet.</li><li>Pour aller plus loin : <a href="https://docs.arduino.cc/language-reference/">référence du langage Arduino</a> et <a href="https://projecthub.arduino.cc/">idées de projets</a> (en anglais).</li></ul>
+<div class="foot"><button class="go" id="back">Retour au jeu</button></div></article>`;window.scrollTo(0,0);
+ document.getElementById('free').onchange=e=>{st.free=e.target.checked;save()};document.getElementById('back').onclick=()=>go('#');let sure=0;const r=document.getElementById('reset');r.onclick=()=>{if(!sure){sure=1;r.textContent='Vraiment tout effacer ?';return}st={done:{},free:st.free,got:{}};save();head();r.textContent='Progression effacée';r.disabled=true}}
+document.getElementById('hm').onclick=()=>go('#');document.getElementById('pa').onclick=()=>go('#parents');
+addEventListener('hashchange',route);route();
+
+</script></body></html>
